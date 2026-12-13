@@ -1,0 +1,94 @@
+{
+  "brand": {
+    "name": "CodeMaster",
+    "tagline": "Desarrollando soluciones tecnológicas para ti.",
+    "description": "Software, herramientas y proyectos creados para mejorar tu experiencia en el mundo digital.",
+    "email": "TU_CORREO@EJEMPLO.COM",
+    "primaryColor": "#13bfff",
+    "logo": "assets/logo-codemaster.svg"
+  },
+  "about": "CodeMaster reúne software, herramientas y proyectos tecnológicos. En cada ficha puedes publicar funciones, requisitos, versión, compatibilidad, licencia y condiciones de uso.",
+  "products": [
+    {
+      "id": "cm-shield",
+      "name": "CM-Shield",
+      "category": "Seguridad",
+      "version": "Por publicar",
+      "status": "En desarrollo",
+      "license": "Por definir",
+      "licenseType": "Gratis",
+      "description": "Proyecto de seguridad informática para análisis y supervisión del equipo.",
+      "requirements": "Por especificar",
+      "downloadUrl": "",
+      "published": true
+    },
+    {
+      "id": "codemaster-pos",
+      "name": "CodeMaster POS",
+      "category": "Gestión comercial",
+      "version": "Por publicar",
+      "status": "En desarrollo",
+      "license": "Comercial · consultar",
+      "licenseType": "Comercial",
+      "description": "Sistema de punto de venta y administración para negocios.",
+      "requirements": "Por especificar",
+      "downloadUrl": "",
+      "published": true
+    },
+    {
+      "id": "codemaster-tv",
+      "name": "CodeMaster TV",
+      "category": "Multimedia",
+      "version": "Por publicar",
+      "status": "En desarrollo",
+      "license": "Por confirmar",
+      "licenseType": "Por definir",
+      "description": "Proyecto multimedia con navegación organizada.",
+      "requirements": "Por especificar",
+      "downloadUrl": "",
+      "published": true
+    },
+    {
+      "id": "codemaster-radio",
+      "name": "CodeMaster Radio",
+      "category": "Audio digital",
+      "version": "Prototipo",
+      "status": "En desarrollo",
+      "license": "Por definir",
+      "licenseType": "Por definir",
+      "description": "Proyecto de transmisión y programación de audio.",
+      "requirements": "Por especificar",
+      "downloadUrl": "",
+      "published": true
+    },
+    {
+      "id": "duel-master",
+      "name": "DUEL MASTER",
+      "category": "Videojuego",
+      "version": "Demo por publicar",
+      "status": "En desarrollo",
+      "license": "Por confirmar",
+      "licenseType": "Por definir",
+      "description": "Proyecto de videojuego HTML con duelos.",
+      "requirements": "Por especificar",
+      "downloadUrl": "",
+      "published": true
+    }
+  ],
+  "videos": [
+    {
+      "id": "video-1",
+      "title": "Presentación de CodeMaster",
+      "youtubeId": "",
+      "description": "Presentación de la marca y sus proyectos.",
+      "published": true
+    },
+    {
+      "id": "video-2",
+      "title": "Tutoriales y demostraciones",
+      "youtubeId": "",
+      "description": "Guías de instalación y uso.",
+      "published": true
+    }
+  ]
+}
