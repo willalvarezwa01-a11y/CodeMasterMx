@@ -34,10 +34,10 @@ ON public.cm_site
 FOR ALL
 TO authenticated
 USING (
-    auth.uid() = '856f673a-d3d6-4190-95a2-93baffff6f32'::uuid
+    auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid
 )
 WITH CHECK (
-    auth.uid() = '856f673a-d3d6-4190-95a2-93baffff6f32'::uuid
+    auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid
 );
 
 -- 4. CONTENIDO INICIAL
@@ -200,7 +200,7 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
     bucket_id = 'cm-assets'
-    AND auth.uid() = '856f673a-d3d6-4190-95a2-93baffff6f32'::uuid
+    AND auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid
 );
 
 -- 8. ACTUALIZAR IMAGENES
@@ -213,11 +213,11 @@ FOR UPDATE
 TO authenticated
 USING (
     bucket_id = 'cm-assets'
-    AND auth.uid() = '856f673a-d3d6-4190-95a2-93baffff6f32'::uuid
+    AND auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid
 )
 WITH CHECK (
     bucket_id = 'cm-assets'
-    AND auth.uid() = '856f673a-d3d6-4190-95a2-93baffff6f32'::uuid
+    AND auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid
 );
 
 -- 9. ELIMINAR IMAGENES
@@ -230,7 +230,7 @@ FOR DELETE
 TO authenticated
 USING (
     bucket_id = 'cm-assets'
-    AND auth.uid() = '856f673a-d3d6-4190-95a2-93baffff6f32'::uuid
+    AND auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid
 );
 
 -- 10. VERIFICACION
