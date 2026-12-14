@@ -5,6 +5,9 @@ const footerEl = document.getElementById("siteFooter");
 const modal = document.getElementById("productModal");
 const modalBody = document.getElementById("modalBody");
 const toTop = document.getElementById("toTop");
+const intro = document.getElementById("intro");
+const introVideo = document.getElementById("introVideo");
+const introSkip = document.getElementById("introSkip");
 
 const SCHEMA = window.CM_CONTENT;
 const normalizeContent = SCHEMA.normalizeContent;
@@ -30,7 +33,8 @@ const ICON = {
     download: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0l5-5m-5 5l-5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     mail: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     whatsapp: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 8.4c.3-.1.6 0 .8.3l.9 1.4c.1.2.1.5 0 .7l-.5.7c.5 1 1.3 1.8 2.3 2.3l.7-.5c.2-.1.5-.2.7 0l1.4.8c.3.2.4.5.3.8-.2 1-1.1 1.6-2.1 1.6-2.9 0-5.3-2.4-5.3-5.3 0-1 .6-1.9 1.6-2.1z" fill="currentColor"/></svg>',
-    play: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
+    play: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5.4c0 4.4-3 7.8-7 9.6-4-1.8-7-5.2-7-9.6V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 
 const SOCIAL_ICONS = {
@@ -524,11 +528,87 @@ function renderContact(block) {
     );
 }
 
+function renderBanner(block) {
+    const brand = content.brand;
+
+    const stats = block.items.length
+        ? '<div class="trust-stats">' +
+            block.items.map(item =>
+                '<div class="trust-stat"><b>' + esc(item.value || "—") + "</b><span>" + esc(item.label) + "</span></div>"
+            ).join("") +
+          "</div>"
+        : "";
+
+    return (
+        '<section id="' + esc(block.id) + '" class="sec sec-banner" style="' + sectionStyle(block) + '">' +
+            '<div class="wrap">' +
+                '<div class="trust-banner reveal">' +
+                    '<div class="trust-copy">' +
+                        (block.eyebrow ? '<span class="eyebrow">' + esc(block.eyebrow) + "</span>" : "") +
+                        (block.title
+                            ? '<h2 style="font-size:clamp(26px,3.4vw,' + block.fontSize + 'px)">' + esc(block.title) + "</h2>"
+                            : "") +
+                        (block.text ? '<p class="lead">' + esc(block.text) + "</p>" : "") +
+                        renderActions(block) +
+                    "</div>" +
+                    '<div class="trust-side">' +
+                        '<div class="trust-seal">' +
+                            '<span class="trust-seal-mark"><span>' + ICON.shield + "</span></span>" +
+                            "<div><b>" + esc(brand.name) + "</b><small>Compromiso de calidad y seguridad</small></div>" +
+                        "</div>" +
+                        stats +
+                    "</div>" +
+                "</div>" +
+            "</div>" +
+        "</section>"
+    );
+}
+
+function renderCredentials(block) {
+    const credentials = content.credentials.filter(credential => credential.published && credential.title);
+
+    const cards = credentials.length
+        ? credentials.map(credential =>
+            '<article class="cred-card reveal">' +
+                '<div class="cred-top">' +
+                    '<span class="cred-seal">' +
+                        (credential.image
+                            ? '<img loading="lazy" src="' + esc(credential.image) + '" alt="' + esc(credential.title) + '" onerror="this.remove()">'
+                            : ICON.shield) +
+                    "</span>" +
+                    (credential.year ? '<span class="cred-year">' + esc(credential.year) + "</span>" : "") +
+                "</div>" +
+                '<span class="cred-issuer">' + esc(credential.issuer) + "</span>" +
+                "<h3>" + esc(credential.title) + "</h3>" +
+                (credential.description ? '<p class="cred-desc">' + esc(credential.description) + "</p>" : "") +
+                '<div class="cred-foot">' +
+                    '<span class="cred-check">' + ICON.check + "Vigente</span>" +
+                    (credential.link
+                        ? '<a class="cred-link" href="' + esc(credential.link) + '"' + linkAttrs(credential.link) + ">Ver certificado" + ICON.arrow + "</a>"
+                        : "") +
+                "</div>" +
+            "</article>"
+        ).join("")
+        : '<div class="empty-state">Muy pronto publicaremos nuestras credenciales y certificaciones.</div>';
+
+    return (
+        '<section id="' + esc(block.id) + '" class="sec sec-credentials" style="' + sectionStyle(block) + '">' +
+            '<div class="wrap">' +
+                renderHead(block) +
+                '<div class="cred-grid">' + cards + "</div>" +
+                renderActions(block) +
+            "</div>" +
+        "</section>"
+    );
+}
+
 function renderBlock(block) {
     if (block.visible === false) return "";
 
     if (block.type === "hero") return renderHero(block);
+    if (block.type === "banner") return renderBanner(block);
     if (block.type === "software") return renderSoftware(block);
+    if (block.type === "credentials") return renderCredentials(block);
     if (block.type === "videos") return renderVideos(block);
     if (block.type === "stats") return renderStats(block);
     if (block.type === "contact") return renderContact(block);
@@ -805,6 +885,65 @@ window.addEventListener("scroll", () => {
     headerEl.classList.toggle("is-scrolled", y > 12);
     toTop.hidden = y < 500;
 }, { passive: true });
+
+const INTRO_SEEN_KEY = "cm-intro-seen";
+
+function closeIntro() {
+    if (!intro || intro.hidden || intro.classList.contains("is-leaving")) return;
+
+    intro.classList.add("is-leaving");
+    document.body.classList.remove("intro-open");
+
+    try {
+        sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch (error) {
+        /* sessionStorage puede estar bloqueado */
+    }
+
+    if (introVideo) introVideo.pause();
+
+    setTimeout(() => {
+        intro.hidden = true;
+        intro.classList.remove("is-leaving");
+    }, 700);
+}
+
+function startIntro() {
+    if (!intro || !introVideo) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("intro") === "0") return;
+
+    if (params.get("intro") !== "1") {
+        try {
+            if (sessionStorage.getItem(INTRO_SEEN_KEY) === "1") return;
+        } catch (error) {
+            /* sin sessionStorage se muestra igualmente */
+        }
+    }
+
+    const portrait = window.matchMedia("(max-width: 820px) and (orientation: portrait)").matches;
+    introVideo.poster = portrait ? "assets/intro-portrait-poster.webp" : "assets/intro-poster.webp";
+    introVideo.src = portrait ? "assets/intro-portrait.mp4" : "assets/intro.mp4";
+
+    intro.hidden = false;
+    document.body.classList.add("intro-open");
+
+    introVideo.addEventListener("ended", closeIntro, { once: true });
+    introVideo.addEventListener("error", closeIntro, { once: true });
+    if (introSkip) introSkip.addEventListener("click", closeIntro);
+
+    introVideo.load();
+    const playback = introVideo.play();
+    if (playback && typeof playback.catch === "function") playback.catch(closeIntro);
+
+    setTimeout(() => {
+        if (intro && !intro.hidden) closeIntro();
+    }, 9000);
+}
+
+startIntro();
 
 start().catch(error => {
     console.error("CodeMaster:", error);

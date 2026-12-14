@@ -4,9 +4,11 @@
 
   const BLOCK_TYPES = [
     { value: "hero", label: "Portada / Hero" },
+    { value: "banner", label: "Banner de confianza" },
     { value: "text", label: "Texto" },
     { value: "image", label: "Imagen destacada" },
     { value: "software", label: "Catálogo de software" },
+    { value: "credentials", label: "Credenciales y certificados" },
     { value: "videos", label: "Videos" },
     { value: "stats", label: "Indicadores" },
     { value: "contact", label: "Contacto" }
@@ -155,6 +157,20 @@
     };
   }
 
+  function normalizeCredential(credential) {
+    const source = obj(credential);
+    return {
+      id: str(source.id).trim() || uid("cred"),
+      title: str(source.title).trim(),
+      issuer: str(source.issuer).trim() || "CodeMaster",
+      year: str(source.year).trim(),
+      description: str(source.description).trim(),
+      image: str(source.image).trim(),
+      link: str(source.link).trim(),
+      published: bool(source.published, true)
+    };
+  }
+
   function normalizeBrand(brand) {
     const source = obj(brand);
     const socialIn = obj(source.social);
@@ -184,6 +200,7 @@
     const labels = {
       hero: "Inicio",
       software: "Software",
+      credentials: "Credenciales",
       videos: "Videos",
       contact: "Contacto",
       stats: "Datos"
@@ -193,8 +210,82 @@
       .map(block => ({ label: labels[block.type], href: "#" + block.id }));
   }
 
+  const CONTENT_VERSION = 6;
+
+  function demoCredentials() {
+    return [
+      {
+        id: "cred-desarrollo-seguro",
+        title: "Desarrollo seguro de software",
+        issuer: "CodeMaster",
+        year: "2026",
+        description: "Revisión de código, control de versiones y pruebas en cada entrega para reducir riesgos.",
+        image: "",
+        link: "",
+        published: true
+      },
+      {
+        id: "cred-proteccion-datos",
+        title: "Protección de datos y privacidad",
+        issuer: "CodeMaster",
+        year: "2026",
+        description: "Buenas prácticas para resguardar la información de clientes y usuarios en todo el proceso.",
+        image: "",
+        link: "",
+        published: true
+      },
+      {
+        id: "cred-soporte-directo",
+        title: "Soporte y acompañamiento directo",
+        issuer: "CodeMaster",
+        year: "2026",
+        description: "Atención humana, tiempos de respuesta claros y actualizaciones continuas del producto.",
+        image: "",
+        link: "",
+        published: true
+      },
+      {
+        id: "cred-calidad-entrega",
+        title: "Control de calidad en cada entrega",
+        issuer: "CodeMaster",
+        year: "2026",
+        description: "Pruebas funcionales y revisión final antes de publicar cualquier proyecto o actualización.",
+        image: "",
+        link: "",
+        published: true
+      }
+    ].map(normalizeCredential);
+  }
+
+  function uniqueBlockId(blocks, desired) {
+    let id = desired;
+    let counter = 2;
+    while (blocks.some(block => block.id === id)) {
+      id = desired + "-" + counter;
+      counter += 1;
+    }
+    return id;
+  }
+
+  function migrateContent(blocks) {
+    if (!blocks.some(block => block.type === "banner")) {
+      const banner = blockDefaults("banner");
+      banner.id = uniqueBlockId(blocks, banner.id);
+      const heroIndex = blocks.findIndex(block => block.type === "hero");
+      blocks.splice(heroIndex >= 0 ? heroIndex + 1 : 0, 0, banner);
+    }
+
+    if (!blocks.some(block => block.type === "credentials")) {
+      const credentialsBlock = blockDefaults("credentials");
+      credentialsBlock.id = uniqueBlockId(blocks, credentialsBlock.id);
+      const anchorIndex = blocks.findIndex(block => block.type === "videos" || block.type === "contact");
+      blocks.splice(anchorIndex >= 0 ? anchorIndex : blocks.length, 0, credentialsBlock);
+    }
+  }
+
   function normalizeContent(data) {
     const source = obj(data);
+    const version = num(source.version, 0, 0, 9999);
     const brand = normalizeBrand(source.brand);
 
     const headerIn = obj(source.header);
@@ -218,6 +309,26 @@
       .filter(block => block && typeof block === "object")
       .map(normalizeBlock);
 
+    let credentials = list(source.credentials)
+      .filter(credential => credential && typeof credential === "object")
+      .map(normalizeCredential);
+
+    if (version < CONTENT_VERSION) {
+      migrateContent(blocks);
+
+      const credentialsBlock = blocks.find(block => block.type === "credentials");
+      if (credentialsBlock && header.nav.length && !header.nav.some(item => item.href === "#" + credentialsBlock.id)) {
+        const videosBlock = blocks.find(block => block.type === "videos");
+        const contactBlock = blocks.find(block => block.type === "contact");
+        let insertAt = header.nav.findIndex(item => videosBlock && item.href === "#" + videosBlock.id);
+        if (insertAt < 0) insertAt = header.nav.findIndex(item => contactBlock && item.href === "#" + contactBlock.id);
+        if (insertAt < 0) insertAt = header.nav.length;
+        header.nav.splice(insertAt, 0, { label: "Credenciales", href: "#" + credentialsBlock.id });
+      }
+
+      if (!credentials.length) credentials = demoCredentials();
+    }
+
     blocks.forEach((block, index) => {
       const raw = obj(rawBlocks[index]);
       if (block.type === "hero" && raw.buttonText == null && raw.buttonLink == null) {
@@ -230,12 +341,14 @@
     if (!header.nav.length) header.nav = deriveNav(blocks);
 
     return {
+      version: Math.max(version, CONTENT_VERSION),
       brand,
       header,
       footer,
       blocks,
       products: list(source.products).filter(p => p && typeof p === "object").map(normalizeProduct),
-      videos: list(source.videos).filter(v => v && typeof v === "object").map(normalizeVideo)
+      videos: list(source.videos).filter(v => v && typeof v === "object").map(normalizeVideo),
+      credentials
     };
   }
 
@@ -273,6 +386,38 @@
         buttonLink: "#software",
         padding: 96,
         fontSize: 58
+      });
+    }
+    if (type === "banner") {
+      return Object.assign(base, {
+        id: "banner-confianza",
+        eyebrow: "Confianza y respaldo",
+        title: "Tecnología profesional con respaldo real",
+        text: "Cada solución pasa por revisión de seguridad, pruebas de calidad y acompañamiento directo.",
+        background: "#050b16",
+        buttonText: "Ver credenciales",
+        buttonLink: "#credenciales",
+        buttonText2: "Hablemos",
+        buttonLink2: "#contacto",
+        padding: 72,
+        fontSize: 40,
+        items: [
+          { value: "100%", label: "Código propio" },
+          { value: "0", label: "Datos compartidos" },
+          { value: "24/7", label: "Atención directa" },
+          { value: "+5", label: "Proyectos activos" }
+        ]
+      });
+    }
+    if (type === "credentials") {
+      return Object.assign(base, {
+        id: "credenciales",
+        eyebrow: "Credenciales y estándares",
+        title: "Profesionales en los que puedes confiar",
+        text: "Trabajamos con estándares de seguridad, calidad y soporte que respaldan cada proyecto.",
+        padding: 88,
+        fontSize: 40,
+        background: "#071426"
       });
     }
     if (type === "software") {
@@ -333,10 +478,12 @@
     FONTS,
     SOCIALS,
     DEFAULT_COLORS,
+    CONTENT_VERSION,
     normalizeContent,
     normalizeBlock,
     normalizeProduct,
     normalizeVideo,
+    normalizeCredential,
     blockDefaults,
     extractYouTube,
     uid,

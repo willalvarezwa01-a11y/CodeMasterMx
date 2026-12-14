@@ -57,6 +57,10 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                     Software
                 </button>
+                <button class="nav" data-tab="credentials" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.4c0 4.4-3 7.8-7 9.6-4-1.8-7-5.2-7-9.6V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Credenciales
+                </button>
                 <button class="nav" data-tab="videos" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>
                     Videos
@@ -254,6 +258,60 @@
                         <div class="form-actions">
                             <button id="saveProduct" class="btn primary" type="button">Guardar ficha</button>
                             <button class="btn ghost" type="button" data-close-product>Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab" id="tab-credentials">
+                <div class="page-head row">
+                    <div>
+                        <h1>Credenciales y certificados</h1>
+                        <p>Muestra certificaciones, estándares y acreditaciones que respalden tu trabajo y den confianza a tus clientes.</p>
+                    </div>
+                    <button id="newCredential" class="btn primary" type="button">Nueva credencial</button>
+                </div>
+
+                <div class="panel">
+                    <div id="credentialList" class="record-list"></div>
+
+                    <div id="credentialForm" class="form hidden">
+                        <div class="form-head">
+                            <h2 id="credentialFormTitle">Nueva credencial</h2>
+                            <button class="btn ghost sm" type="button" data-close-credential>Cerrar</button>
+                        </div>
+
+                        <fieldset class="group">
+                            <legend>Sello o certificado</legend>
+                            <div class="image-row">
+                                <div class="image-box">
+                                    <img id="cImagePreview" alt="Vista previa" hidden>
+                                    <span id="cImagePlaceholder">Sin sello</span>
+                                </div>
+                                <div class="image-controls">
+                                    <label class="btn ghost sm file-label">Subir sello
+                                        <input id="cImage" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+                                    </label>
+                                    <button id="cRemoveImage" class="btn ghost sm" type="button">Quitar sello</button>
+                                    <small>Idealmente una imagen cuadrada de 600 × 600 px con fondo transparente.</small>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="field-grid">
+                            <label>Nombre de la credencial<input id="cTitle" placeholder="Ej. Desarrollo seguro de software"></label>
+                            <label>Emisor<input id="cIssuer" placeholder="Ej. CodeMaster"></label>
+                            <label>Año o vigencia<input id="cYear" placeholder="Ej. 2026"></label>
+                            <label>Enlace al certificado<input id="cLink" placeholder="https://… (opcional)"></label>
+                            <label class="switch-field">Mostrar en la web
+                                <input id="cPublished" class="switch" type="checkbox">
+                            </label>
+                            <label class="wide">Descripción<textarea id="cDescription" rows="3" placeholder="Qué respalda esta credencial"></textarea></label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="saveCredential" class="btn primary" type="button">Guardar credencial</button>
+                            <button class="btn ghost" type="button" data-close-credential>Cancelar</button>
                         </div>
                     </div>
                 </div>

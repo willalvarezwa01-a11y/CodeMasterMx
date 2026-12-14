@@ -53,8 +53,10 @@ let content = null;
 let selectedBlock = null;
 let editingProduct = null;
 let editingVideo = null;
+let editingCredential = null;
 let productDraftImage = "";
 let videoDraftThumb = "";
+let credentialDraftImage = "";
 let saveTimer = null;
 let toastTimer = null;
 
@@ -277,6 +279,7 @@ function renderAll() {
     updateLogoPreview();
     renderBlocks();
     renderProducts();
+    renderCredentials();
     renderVideos();
     fillBrand();
     fillChrome();
@@ -325,10 +328,10 @@ function selectBlock(id) {
 }
 
 function toggleEditorGroups(type) {
-    const structural = type === "software" || type === "videos" || type === "stats";
-    $("imageGroup").hidden = structural;
-    $("buttonsGroup").hidden = structural;
-    $("itemsGroup").hidden = type !== "hero" && type !== "stats";
+    const structural = type === "software" || type === "videos" || type === "stats" || type === "credentials";
+    $("imageGroup").hidden = structural || type === "banner";
+    $("buttonsGroup").hidden = type === "software" || type === "videos" || type === "stats";
+    $("itemsGroup").hidden = type !== "hero" && type !== "stats" && type !== "banner";
 }
 
 function fillBlockEditor() {
@@ -562,6 +565,96 @@ function saveProduct() {
     renderProducts();
     scheduleSave();
     toast("Ficha de software guardada.");
+}
+
+/* ---------- Credenciales ---------- */
+
+function renderCredentials() {
+    const list = $("credentialList");
+
+    if (!content.credentials.length) {
+        list.innerHTML = '<div class="empty">No hay credenciales registradas. Agrega la primera para dar confianza a tus clientes.</div>';
+        return;
+    }
+
+    list.innerHTML = content.credentials.map((credential, index) => {
+        const initial = (credential.title || "?").trim().charAt(0).toUpperCase();
+        return (
+            '<div class="record' + (credential.published ? "" : " is-hidden") + '">' +
+                '<div class="record-media">' +
+                    (credential.image
+                        ? '<img src="' + esc(credential.image) + '" alt="" onerror="this.remove()">'
+                        : esc(initial)) +
+                "</div>" +
+                '<div class="record-info">' +
+                    "<b>" + esc(credential.title) + "</b>" +
+                    "<small>" + esc(credential.issuer) + " · " + esc(credential.year || "Sin vigencia") + " · " + (credential.published ? "Publicada" : "Oculta") + "</small>" +
+                "</div>" +
+                '<div class="record-tools">' +
+                    '<button class="icon-btn" type="button" data-cmove="' + index + '" data-dir="-1" title="Subir" ' + (index === 0 ? "disabled" : "") + ">↑</button>" +
+                    '<button class="icon-btn" type="button" data-cmove="' + index + '" data-dir="1" title="Bajar" ' + (index === content.credentials.length - 1 ? "disabled" : "") + ">↓</button>" +
+                    '<button class="btn ghost sm" type="button" data-cedit="' + esc(credential.id) + '">Editar</button>' +
+                    '<button class="btn danger sm" type="button" data-cdel="' + esc(credential.id) + '">Eliminar</button>' +
+                "</div>" +
+            "</div>"
+        );
+    }).join("");
+}
+
+function openCredentialForm(credential) {
+    const item = credential || {};
+    editingCredential = item.id || null;
+    credentialDraftImage = item.image || "";
+
+    $("credentialForm").classList.remove("hidden");
+    $("credentialFormTitle").textContent = item.id ? "Editar credencial" : "Nueva credencial";
+
+    $("cTitle").value = item.title || "";
+    $("cIssuer").value = item.issuer || "CodeMaster";
+    $("cYear").value = item.year || "";
+    $("cLink").value = item.link || "";
+    $("cDescription").value = item.description || "";
+    $("cPublished").checked = item.published !== false;
+    setPreview($("cImagePreview"), $("cImagePlaceholder"), credentialDraftImage);
+    $("cImage").value = "";
+
+    $("credentialForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeCredentialForm() {
+    $("credentialForm").classList.add("hidden");
+    editingCredential = null;
+    credentialDraftImage = "";
+    $("cImage").value = "";
+}
+
+function saveCredential() {
+    const title = $("cTitle").value.trim();
+    if (!title) {
+        toast("Escribe el nombre de la credencial.", true);
+        $("cTitle").focus();
+        return;
+    }
+
+    const credential = {
+        id: editingCredential || "cred-" + randomId().slice(0, 8),
+        title,
+        issuer: $("cIssuer").value.trim() || "CodeMaster",
+        year: $("cYear").value.trim(),
+        link: $("cLink").value.trim(),
+        description: $("cDescription").value,
+        image: credentialDraftImage,
+        published: $("cPublished").checked
+    };
+
+    const index = content.credentials.findIndex(item => item.id === credential.id);
+    if (index >= 0) content.credentials[index] = credential;
+    else content.credentials.push(credential);
+
+    closeCredentialForm();
+    renderCredentials();
+    scheduleSave();
+    toast("Credencial guardada.");
 }
 
 /* ---------- Videos ---------- */
@@ -815,6 +908,7 @@ async function boot() {
 const TITLES = {
     builder: "Constructor visual",
     products: "Software y programas",
+    credentials: "Credenciales y certificados",
     videos: "Videos",
     brand: "Marca y estilo",
     chrome: "Cabecera y pie",
@@ -980,6 +1074,64 @@ $("removePImage").addEventListener("click", () => {
     productDraftImage = "";
     setPreview($("pImagePreview"), $("pImagePlaceholder"), "");
     toast("Portada quitada. Guarda la ficha para aplicar el cambio.");
+});
+
+/* ---------- Eventos: credenciales ---------- */
+
+$("newCredential").addEventListener("click", () => openCredentialForm(null));
+document.querySelectorAll("[data-close-credential]").forEach(button => button.addEventListener("click", closeCredentialForm));
+$("saveCredential").addEventListener("click", saveCredential);
+
+$("credentialList").addEventListener("click", event => {
+    const move = event.target.closest("[data-cmove]");
+    if (move) {
+        const index = Number(move.dataset.cmove);
+        const target = index + Number(move.dataset.dir);
+        if (target >= 0 && target < content.credentials.length) {
+            const temp = content.credentials[index];
+            content.credentials[index] = content.credentials[target];
+            content.credentials[target] = temp;
+            renderCredentials();
+            scheduleSave();
+        }
+        return;
+    }
+
+    const edit = event.target.closest("[data-cedit]");
+    if (edit) {
+        openCredentialForm(content.credentials.find(item => item.id === edit.dataset.cedit));
+        return;
+    }
+
+    const del = event.target.closest("[data-cdel]");
+    if (del) {
+        if (!confirm("¿Eliminar esta credencial?")) return;
+        content.credentials = content.credentials.filter(item => item.id !== del.dataset.cdel);
+        renderCredentials();
+        scheduleSave();
+        toast("Credencial eliminada.");
+    }
+});
+
+$("cImage").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        credentialDraftImage = await uploadFile(file, "credentials");
+        setPreview($("cImagePreview"), $("cImagePlaceholder"), credentialDraftImage);
+        toast("Sello subido. Guarda la credencial para publicarla.");
+    } catch (error) {
+        toast(error.message, true);
+    } finally {
+        event.target.value = "";
+    }
+});
+
+$("cRemoveImage").addEventListener("click", () => {
+    credentialDraftImage = "";
+    setPreview($("cImagePreview"), $("cImagePlaceholder"), "");
+    toast("Sello quitado. Guarda la credencial para aplicar el cambio.");
 });
 
 /* ---------- Eventos: videos ---------- */

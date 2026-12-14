@@ -36,6 +36,7 @@ WITH CHECK (auth.uid() = '73a388a2-a137-4694-a4fa-2aaeb73f5eae'::uuid);
 -- 4. CONTENIDO INICIAL (no sobrescribe datos existentes)
 INSERT INTO public.cm_site (id, content)
 VALUES (1, $json${
+  "version": 6,
   "brand": {
     "name": "CodeMaster",
     "tagline": "Desarrollando soluciones tecnológicas para ti.",
@@ -64,22 +65,11 @@ VALUES (1, $json${
     "ctaText": "Contáctanos",
     "ctaLink": "#contacto",
     "nav": [
-      {
-        "label": "Inicio",
-        "href": "#inicio"
-      },
-      {
-        "label": "Software",
-        "href": "#software"
-      },
-      {
-        "label": "Videos",
-        "href": "#videos"
-      },
-      {
-        "label": "Contacto",
-        "href": "#contacto"
-      }
+      { "label": "Inicio", "href": "#inicio" },
+      { "label": "Software", "href": "#software" },
+      { "label": "Credenciales", "href": "#credenciales" },
+      { "label": "Videos", "href": "#videos" },
+      { "label": "Contacto", "href": "#contacto" }
     ]
   },
   "footer": {
@@ -109,18 +99,36 @@ VALUES (1, $json${
       "color": "#f4f8ff",
       "background": "#071426",
       "items": [
-        {
-          "value": "5",
-          "label": "Proyectos en marcha"
-        },
-        {
-          "value": "100%",
-          "label": "Desarrollo propio"
-        },
-        {
-          "value": "1:1",
-          "label": "Atención directa"
-        }
+        { "value": "5", "label": "Proyectos en marcha" },
+        { "value": "100%", "label": "Desarrollo propio" },
+        { "value": "1:1", "label": "Atención directa" }
+      ]
+    },
+    {
+      "id": "banner-confianza",
+      "type": "banner",
+      "visible": true,
+      "eyebrow": "Confianza y respaldo",
+      "title": "Tecnología profesional con respaldo real",
+      "text": "Cada solución CodeMaster pasa por revisión de seguridad, pruebas de calidad y acompañamiento directo. Tu información y tu operación quedan en buenas manos.",
+      "image": "",
+      "imageAlt": "",
+      "imagePosition": "left",
+      "buttonText": "Ver credenciales",
+      "buttonLink": "#credenciales",
+      "buttonText2": "Hablemos",
+      "buttonLink2": "#contacto",
+      "align": "left",
+      "width": 100,
+      "padding": 72,
+      "fontSize": 40,
+      "color": "#f4f8ff",
+      "background": "#050b16",
+      "items": [
+        { "value": "100%", "label": "Código propio" },
+        { "value": "0", "label": "Datos compartidos" },
+        { "value": "24/7", "label": "Atención directa" },
+        { "value": "+5", "label": "Proyectos activos" }
       ]
     },
     {
@@ -165,6 +173,28 @@ VALUES (1, $json${
       "fontSize": 40,
       "color": "#f4f8ff",
       "background": "#050b16",
+      "items": []
+    },
+    {
+      "id": "credenciales",
+      "type": "credentials",
+      "visible": true,
+      "eyebrow": "Credenciales y estándares",
+      "title": "Profesionales en los que puedes confiar",
+      "text": "Seguridad, calidad y soporte no se improvisan. Estos son los estándares con los que trabajamos en cada proyecto.",
+      "image": "",
+      "imageAlt": "",
+      "imagePosition": "left",
+      "buttonText": "Solicitar información",
+      "buttonLink": "#contacto",
+      "buttonText2": "",
+      "buttonLink2": "",
+      "align": "center",
+      "width": 100,
+      "padding": 88,
+      "fontSize": 40,
+      "color": "#f4f8ff",
+      "background": "#071426",
       "items": []
     },
     {
@@ -311,6 +341,48 @@ VALUES (1, $json${
       "downloadUrl": "",
       "image": "assets/covers/duel-master.webp",
       "badge": "Gratis",
+      "published": true
+    }
+  ],
+  "credentials": [
+    {
+      "id": "cred-desarrollo-seguro",
+      "title": "Desarrollo seguro de software",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Revisión de código, control de versiones y pruebas en cada entrega para reducir riesgos.",
+      "image": "",
+      "link": "",
+      "published": true
+    },
+    {
+      "id": "cred-proteccion-datos",
+      "title": "Protección de datos y privacidad",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Buenas prácticas para resguardar la información de clientes y usuarios en todo el proceso.",
+      "image": "",
+      "link": "",
+      "published": true
+    },
+    {
+      "id": "cred-soporte-directo",
+      "title": "Soporte y acompañamiento directo",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Atención humana, tiempos de respuesta claros y actualizaciones continuas del producto.",
+      "image": "",
+      "link": "",
+      "published": true
+    },
+    {
+      "id": "cred-calidad-entrega",
+      "title": "Control de calidad en cada entrega",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Pruebas funcionales y revisión final antes de publicar cualquier proyecto o actualización.",
+      "image": "",
+      "link": "",
       "published": true
     }
   ],
