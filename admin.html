@@ -1,10 +1,474 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodeMaster Admin 4.0</title><link rel="stylesheet" href="admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script></head><body>
-<div id="login" class="login"><div class="login-card"><img src="assets/logo-codemaster.svg"><h1>Panel de administración</h1><p>Acceso privado de CodeMaster</p><label>Correo<input id="email" type="email" autocomplete="username"></label><label>Contraseña<input id="password" type="password" autocomplete="current-password"></label><button id="loginBtn" class="primary">Iniciar sesión</button><small id="loginMsg">Configura Supabase y crea tu usuario administrador desde Supabase Authentication.</small></div></div>
-<div id="app" class="app hidden"><aside class="sidebar"><img src="assets/logo-codemaster.svg"><small>ADMINISTRACIÓN</small><button class="nav active" data-tab="builder">▦ Constructor visual</button><button class="nav" data-tab="software">▣ Software y licencias</button><button class="nav" data-tab="videos">▶ Videos</button><button class="nav" data-tab="brand">✦ Identidad de marca</button><button class="nav" data-tab="settings">⚙ Conexión</button><a href="index.html" target="_blank">↗ Ver sitio público</a><button id="logout" class="logout">Cerrar sesión</button></aside>
-<main class="main"><header><div><b id="tabTitle">Constructor visual</b><small id="saveState">Conectando…</small></div><button id="saveAll" class="primary">Guardar y publicar</button></header>
-<section class="tab active" id="tab-builder"><div class="intro"><h1>Diseña tu página a tu manera</h1><p>Agrega secciones, cambia textos, imágenes, tamaños, colores y orden. Guarda para que los visitantes vean los cambios.</p></div><div class="builder-layout"><div class="blocks-panel"><div class="panel-head"><b>Secciones de la página</b><button id="addBlock" class="small primary">＋ Agregar sección</button></div><div id="blockList"></div></div><div class="edit-panel"><div id="emptyEditor" class="empty">Selecciona una sección para editar sus propiedades.</div><div id="blockEditor" class="hidden"><div class="panel-head"><b>Editar sección</b><button id="deleteBlock" class="danger small">Eliminar</button></div><label>Tipo de sección<select id="eType"><option value="hero">Portada / Hero</option><option value="text">Texto</option><option value="image">Imagen</option><option value="software">Catálogo de software</option><option value="videos">Videos</option><option value="contact">Contacto</option></select></label><label>Título<input id="eTitle"></label><label>Texto<textarea id="eText" rows="4"></textarea></label><label>Imagen de esta sección<input id="eImage" type="file" accept="image/*"></label><div class="image-tools"><img id="imagePreview" alt="Vista previa"><button id="removeImage" class="ghost small">Quitar imagen</button></div><div class="two"><label>Alineación<select id="eAlign"><option>left</option><option>center</option><option>right</option></select></label><label>Ancho de contenido (%)<input id="eWidth" type="number" min="30" max="100"></label><label>Tamaño de título (px)<input id="eFont" type="number" min="14" max="100"></label><label>Espaciado (px)<input id="ePadding" type="number" min="0" max="160"></label><label>Color del texto<input id="eColor" type="color"></label><label>Fondo<input id="eBackground" type="color"></label></div><label class="check"><input id="eVisible" type="checkbox"> Mostrar sección en la página</label><button id="applyBlock" class="primary">Aplicar cambios a la sección</button></div></div></div></section>
-<section class="tab" id="tab-software"><div class="intro"><h1>Software y licencias</h1><p>Administra tus programas, enlaces, versiones y tipo de licencia.</p></div><div class="panel"><button id="newProduct" class="primary">＋ Nuevo software</button><div id="productList"></div><div id="productForm" class="form hidden"><h3>Ficha del software</h3><div class="two"><label>Nombre<input id="pName"></label><label>Categoría<input id="pCategory"></label><label>Versión<input id="pVersion"></label><label>Estado<input id="pStatus"></label><label>Tipo de licencia<select id="pLicenseType"><option>Gratis</option><option>Comercial</option><option>Prueba</option><option>Por definir</option></select></label><label>Condiciones<input id="pLicense"></label><label class="wide">Descripción<textarea id="pDescription"></textarea></label><label class="wide">Requisitos<textarea id="pRequirements"></textarea></label><label class="wide">URL de descarga<input id="pDownload"></label><label class="check"><input id="pPublished" type="checkbox"> Publicar en la web</label></div><button id="saveProduct" class="primary">Guardar ficha</button><button id="cancelProduct" class="ghost">Cancelar</button></div></div></section>
-<section class="tab" id="tab-videos"><div class="intro"><h1>Videos</h1><p>Gestiona los videos que aparecen en la web.</p></div><div class="panel"><button id="newVideo" class="primary">＋ Agregar video</button><div id="videoList"></div><div id="videoForm" class="form hidden"><div class="two"><label>Título<input id="vTitle"></label><label>ID o URL de YouTube<input id="vId"></label><label class="wide">Descripción<textarea id="vDescription"></textarea></label><label class="check"><input id="vPublished" type="checkbox"> Publicar video</label></div><button id="saveVideo" class="primary">Guardar video</button><button id="cancelVideo" class="ghost">Cancelar</button></div></div></section>
-<section class="tab" id="tab-brand"><div class="intro"><h1>Identidad de marca</h1><p>Sube tu logotipo y personaliza colores, nombre y datos de contacto.</p></div><div class="panel"><div class="two"><label>Nombre<input id="bName"></label><label>Correo de contacto<input id="bEmail" type="email"></label><label class="wide">Frase principal<input id="bTagline"></label><label class="wide">Descripción<textarea id="bDescription"></textarea></label><label>Color de acento<input id="bAccent" type="color"></label><label>Color de fondo<input id="bBackground" type="color"></label><label>Color de texto<input id="bText" type="color"></label><label>Subir logotipo (PNG, JPG, SVG o WEBP)<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label></div><div class="image-tools"><img id="logoPreview" alt="Logo actual"><span>El archivo se subirá al almacenamiento privado/público configurado en Supabase Storage.</span></div><button id="saveBrand" class="primary">Guardar identidad</button></div></section>
-<section class="tab" id="tab-settings"><div class="intro"><h1>Conexión y publicación automática</h1><p>Estado de conexión a la nube y ayuda de configuración.</p></div><div class="panel"><p id="connectionStatus">Comprobando conexión…</p><p>El panel usa Supabase Auth, Database y Storage. No requiere pegar tokens de GitHub en el navegador.</p><button id="reloadData" class="ghost">Volver a cargar desde la nube</button></div><div class="panel"><h3>¿Cómo se publican los cambios?</h3><p>Cuando pulsas Guardar, el panel escribe el contenido en Supabase. La página pública consulta el contenido actualizado en cada visita. No necesitas volver a subir archivos a GitHub por cada edición.</p></div></section>
-</main></div><div id="toast"></div><script type="module" src="admin.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>CodeMaster · Panel de administración</title>
+    <link rel="icon" href="assets/logo-codemaster.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <section id="login" class="login">
+        <div class="login-shell">
+            <div class="login-brand">
+                <img src="assets/logo-codemaster.svg" alt="CodeMaster">
+                <h1>Tu sitio, bajo tu control</h1>
+                <p>Administra secciones, software, imágenes, colores y textos desde un solo lugar. Los cambios se publican al instante.</p>
+                <ul class="login-points">
+                    <li>Constructor visual por secciones</li>
+                    <li>Portadas e imágenes para cada programa</li>
+                    <li>Colores, tipografía, cabecera y pie</li>
+                </ul>
+            </div>
+
+            <form id="loginForm" class="login-card" autocomplete="on">
+                <h2>Iniciar sesión</h2>
+                <p class="muted">Acceso privado de CodeMaster</p>
+                <label>Correo electrónico
+                    <input id="email" type="email" autocomplete="username" required>
+                </label>
+                <label>Contraseña
+                    <input id="password" type="password" autocomplete="current-password" required>
+                </label>
+                <button id="loginBtn" class="btn primary block" type="submit">Entrar al panel</button>
+                <small id="loginMsg">Configura Supabase y crea tu usuario administrador.</small>
+            </form>
+        </div>
+    </section>
+
+    <div id="app" class="app hidden">
+        <aside class="sidebar" id="sidebar">
+            <a class="side-brand" href="index.html" target="_blank" rel="noopener">
+                <img id="adminLogo" src="assets/logo-codemaster.svg" alt="Logo">
+                <span><b>CodeMaster</b><small>Administración</small></span>
+            </a>
+
+            <nav class="side-nav">
+                <button class="nav active" data-tab="builder" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    Constructor
+                </button>
+                <button class="nav" data-tab="products" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    Software
+                </button>
+                <button class="nav" data-tab="videos" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>
+                    Videos
+                </button>
+                <button class="nav" data-tab="brand" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="10" r="1.4" fill="currentColor"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor"/><path d="M7.5 15c1.3 1.4 2.8 2 4.5 2s3.2-.6 4.5-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    Marca y estilo
+                </button>
+                <button class="nav" data-tab="chrome" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="18" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    Cabecera y pie
+                </button>
+                <button class="nav" data-tab="settings" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M4.7 4.7l1.7 1.7M17.6 17.6l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.7 19.3l1.7-1.7M17.6 6.4l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    Conexión
+                </button>
+            </nav>
+
+            <div class="side-foot">
+                <a class="view-site" href="index.html" target="_blank" rel="noopener">Ver sitio público ↗</a>
+                <button id="logout" class="logout" type="button">Cerrar sesión</button>
+            </div>
+        </aside>
+
+        <div id="sideBackdrop" class="side-backdrop"></div>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="sideToggle" class="icon-btn only-mobile" type="button" aria-label="Abrir menú">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                    <div>
+                        <b id="tabTitle">Constructor</b>
+                        <small id="saveState">Conectando…</small>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <a class="btn ghost sm only-desktop" href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+                    <button id="saveAll" class="btn primary" type="button">Guardar y publicar</button>
+                </div>
+            </header>
+
+            <section class="tab active" id="tab-builder">
+                <div class="page-head">
+                    <h1>Constructor visual</h1>
+                    <p>Agrega, oculta, reordena y edita cada sección. Cambia textos, imágenes, botones, colores y medidas.</p>
+                </div>
+
+                <div class="builder">
+                    <div class="panel blocks-panel">
+                        <div class="panel-head">
+                            <div><b>Secciones de la página</b><small>Usa las flechas para cambiar el orden</small></div>
+                        </div>
+                        <div id="blockList" class="block-list"></div>
+                        <div class="add-block">
+                            <select id="newBlockType" aria-label="Tipo de sección"></select>
+                            <button id="addBlock" class="btn primary" type="button">Agregar sección</button>
+                        </div>
+                    </div>
+
+                    <div class="panel editor-panel">
+                        <div id="emptyEditor" class="empty">Selecciona una sección de la lista para editar sus propiedades.</div>
+
+                        <div id="blockEditor" class="hidden">
+                            <div class="panel-head">
+                                <div><b>Editar sección</b><small id="editorSubtitle"></small></div>
+                                <div class="row-actions">
+                                    <button id="duplicateBlock" class="btn ghost sm" type="button">Duplicar</button>
+                                    <button id="deleteBlock" class="btn danger sm" type="button">Eliminar</button>
+                                </div>
+                            </div>
+
+                            <div class="field-grid">
+                                <label>Ancla (id)<input id="eId" placeholder="inicio"></label>
+                                <label>Tipo de sección<select id="eType"></select></label>
+                                <label class="switch-field">Mostrar en la página
+                                    <input id="eVisible" class="switch" type="checkbox">
+                                </label>
+                                <label class="wide">Etiqueta superior<input id="eEyebrow" placeholder="Ej. Catálogo"></label>
+                                <label class="wide">Título<input id="eTitle" placeholder="Título de la sección"></label>
+                                <label class="wide">Texto<textarea id="eText" rows="4" placeholder="Describe esta sección"></textarea></label>
+                            </div>
+
+                            <fieldset class="group" id="imageGroup">
+                                <legend>Imagen de la sección</legend>
+                                <div class="image-row">
+                                    <div class="image-box">
+                                        <img id="imagePreview" alt="Vista previa" hidden>
+                                        <span id="imagePlaceholder">Sin imagen</span>
+                                    </div>
+                                    <div class="image-controls">
+                                        <label class="btn ghost sm file-label">Subir imagen
+                                            <input id="eImage" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+                                        </label>
+                                        <button id="removeImage" class="btn ghost sm" type="button">Quitar imagen</button>
+                                        <small>PNG, JPG, WEBP o SVG · máximo 8 MB</small>
+                                    </div>
+                                </div>
+                                <div class="field-grid">
+                                    <label>Texto alternativo<input id="eImageAlt" placeholder="Describe la imagen"></label>
+                                    <label>Posición de la imagen<select id="eImagePosition"><option value="left">Izquierda</option><option value="right">Derecha</option></select></label>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="group" id="buttonsGroup">
+                                <legend>Botones</legend>
+                                <div class="field-grid">
+                                    <label>Botón principal<input id="eBtnText" placeholder="Ej. Descargar"></label>
+                                    <label>Enlace del botón principal<input id="eBtnLink" placeholder="#software"></label>
+                                    <label>Botón secundario<input id="eBtnText2" placeholder="Opcional"></label>
+                                    <label>Enlace del botón secundario<input id="eBtnLink2" placeholder="Opcional"></label>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="group" id="itemsGroup">
+                                <legend>Indicadores</legend>
+                                <label>Uno por línea, con formato <code>Valor | Etiqueta</code>
+                                    <textarea id="eItems" rows="4" placeholder="5 | Proyectos en marcha"></textarea>
+                                </label>
+                            </fieldset>
+
+                            <fieldset class="group">
+                                <legend>Diseño</legend>
+                                <div class="field-grid three">
+                                    <label>Alineación<select id="eAlign"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></label>
+                                    <label>Ancho del contenido (%)<input id="eWidth" type="number" min="30" max="100"></label>
+                                    <label>Espaciado vertical (px)<input id="ePadding" type="number" min="0" max="200"></label>
+                                    <label>Tamaño del título (px)<input id="eFont" type="number" min="14" max="110"></label>
+                                    <label>Color del texto<input id="eColor" type="color"></label>
+                                    <label>Color de fondo<input id="eBackground" type="color"></label>
+                                </div>
+                            </fieldset>
+
+                            <div class="form-actions">
+                                <button id="applyBlock" class="btn primary" type="button">Aplicar cambios a la sección</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab" id="tab-products">
+                <div class="page-head row">
+                    <div>
+                        <h1>Software y programas</h1>
+                        <p>Cada ficha aparece en la página pública con su portada, características, versión y licencia.</p>
+                    </div>
+                    <button id="newProduct" class="btn primary" type="button">Nuevo software</button>
+                </div>
+
+                <div class="panel">
+                    <div id="productList" class="record-list"></div>
+
+                    <div id="productForm" class="form hidden">
+                        <div class="form-head">
+                            <h2 id="productFormTitle">Nueva ficha de software</h2>
+                            <button class="btn ghost sm" type="button" data-close-product>Cerrar</button>
+                        </div>
+
+                        <fieldset class="group">
+                            <legend>Portada del programa</legend>
+                            <div class="image-row">
+                                <div class="image-box wide-box">
+                                    <img id="pImagePreview" alt="Vista previa" hidden>
+                                    <span id="pImagePlaceholder">Sin portada</span>
+                                </div>
+                                <div class="image-controls">
+                                    <label class="btn ghost sm file-label">Subir portada
+                                        <input id="pImage" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+                                    </label>
+                                    <button id="removePImage" class="btn ghost sm" type="button">Quitar portada</button>
+                                    <small>Se recomienda 1280 × 800 px. Sin imagen se usa una portada automática.</small>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="field-grid">
+                            <label>Nombre<input id="pName" placeholder="Ej. CodeMaster POS"></label>
+                            <label>Categoría<input id="pCategory" placeholder="Ej. Gestión comercial"></label>
+                            <label>Versión<input id="pVersion" placeholder="Ej. 1.0"></label>
+                            <label>Estado<input id="pStatus" placeholder="Ej. En desarrollo"></label>
+                            <label>Tipo de licencia<select id="pLicenseType"><option>Gratis</option><option>Comercial</option><option>Prueba</option><option>Privada</option><option>Por definir</option></select></label>
+                            <label>Etiqueta destacada<input id="pBadge" placeholder="Ej. Beta"></label>
+                            <label>URL de descarga<input id="pDownload" placeholder="https://…"></label>
+                            <label>Condiciones de licencia<input id="pLicense" placeholder="Ej. Licencia por sucursal"></label>
+                            <label class="switch-field">Publicar en la web
+                                <input id="pPublished" class="switch" type="checkbox">
+                            </label>
+                            <label class="wide">Descripción<textarea id="pDescription" rows="3" placeholder="Qué hace tu programa"></textarea></label>
+                            <label class="wide">Características (una por línea)<textarea id="pFeatures" rows="4" placeholder="Ventas e inventario en un panel&#10;Reportes diarios"></textarea></label>
+                            <label class="wide">Requisitos del sistema<textarea id="pRequirements" rows="3" placeholder="Windows 10/11 · 4 GB de RAM"></textarea></label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="saveProduct" class="btn primary" type="button">Guardar ficha</button>
+                            <button class="btn ghost" type="button" data-close-product>Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab" id="tab-videos">
+                <div class="page-head row">
+                    <div>
+                        <h1>Videos</h1>
+                        <p>Agrega videos de YouTube y una miniatura personalizada si quieres.</p>
+                    </div>
+                    <button id="newVideo" class="btn primary" type="button">Agregar video</button>
+                </div>
+
+                <div class="panel">
+                    <div id="videoList" class="record-list"></div>
+
+                    <div id="videoForm" class="form hidden">
+                        <div class="form-head">
+                            <h2 id="videoFormTitle">Nuevo video</h2>
+                            <button class="btn ghost sm" type="button" data-close-video>Cerrar</button>
+                        </div>
+
+                        <fieldset class="group">
+                            <legend>Miniatura personalizada</legend>
+                            <div class="image-row">
+                                <div class="image-box wide-box">
+                                    <img id="vThumbPreview" alt="Vista previa" hidden>
+                                    <span id="vThumbPlaceholder">Miniatura de YouTube</span>
+                                </div>
+                                <div class="image-controls">
+                                    <label class="btn ghost sm file-label">Subir miniatura
+                                        <input id="vThumb" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                                    </label>
+                                    <button id="removeVThumb" class="btn ghost sm" type="button">Quitar miniatura</button>
+                                    <small>Si no subes una, se usa la miniatura de YouTube.</small>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="field-grid">
+                            <label>Título<input id="vTitle" placeholder="Ej. Demostración de CodeMaster POS"></label>
+                            <label>ID o URL de YouTube<input id="vId" placeholder="https://youtu.be/…"></label>
+                            <label class="switch-field">Publicar video
+                                <input id="vPublished" class="switch" type="checkbox">
+                            </label>
+                            <label class="wide">Descripción<textarea id="vDescription" rows="3"></textarea></label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="saveVideo" class="btn primary" type="button">Guardar video</button>
+                            <button class="btn ghost" type="button" data-close-video>Cancelar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab" id="tab-brand">
+                <div class="page-head">
+                    <h1>Marca y estilo</h1>
+                    <p>Define tu logo, nombre, colores, tipografía y redes. Todo el sitio se adapta automáticamente.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Identidad</h2>
+                    <div class="image-row">
+                        <div class="image-box logo-box">
+                            <img id="logoPreview" alt="Logo actual">
+                        </div>
+                        <div class="image-controls">
+                            <label class="btn ghost sm file-label">Subir logotipo
+                                <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+                            </label>
+                            <button id="removeLogo" class="btn ghost sm" type="button">Quitar logotipo</button>
+                            <small>PNG, JPG, WEBP o SVG con fondo transparente.</small>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <label>Nombre de la marca<input id="bName"></label>
+                        <label>Correo de contacto<input id="bEmail" type="email"></label>
+                        <label>WhatsApp (solo números)<input id="bWhatsapp" placeholder="5215512345678"></label>
+                        <label>Frase principal<input id="bTagline"></label>
+                        <label class="wide">Descripción<textarea id="bDescription" rows="3"></textarea></label>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Colores y tipografía</h2>
+                    <div class="presets" id="presets">
+                        <button class="preset" type="button" data-preset="ocean"><span style="background:linear-gradient(135deg,#13bfff,#22d3ff)"></span>Océano</button>
+                        <button class="preset" type="button" data-preset="emerald"><span style="background:linear-gradient(135deg,#10d98c,#38f5c0)"></span>Esmeralda</button>
+                        <button class="preset" type="button" data-preset="sunset"><span style="background:linear-gradient(135deg,#ff7a45,#ffb547)"></span>Atardecer</button>
+                        <button class="preset" type="button" data-preset="violet"><span style="background:linear-gradient(135deg,#8b5cf6,#d946ef)"></span>Violeta</button>
+                        <button class="preset" type="button" data-preset="light"><span style="background:linear-gradient(135deg,#0b63f6,#22a3ff)"></span>Claro</button>
+                    </div>
+
+                    <div class="field-grid three">
+                        <label>Color de acento<input id="bAccent" type="color"></label>
+                        <label>Segundo acento<input id="bAccent2" type="color"></label>
+                        <label>Fondo del sitio<input id="bBackground" type="color"></label>
+                        <label>Superficies y tarjetas<input id="bSurface" type="color"></label>
+                        <label>Color del texto<input id="bText" type="color"></label>
+                        <label>Tipografía de títulos<select id="bFont"></select></label>
+                    </div>
+
+                    <div class="field-grid">
+                        <label>Redondeo de esquinas (px)<input id="bRadius" type="number" min="0" max="40"></label>
+                    </div>
+
+                    <label class="switch-field inline">
+                        <input id="bApplyAll" class="switch" type="checkbox">
+                        Aplicar fondo y color de texto a todas las secciones al guardar
+                    </label>
+                    <small class="hint">Consejo: al usar el tema Claro, activa esta opción para actualizar las secciones.</small>
+
+                    <div class="form-actions">
+                        <button id="saveBrand" class="btn primary" type="button">Guardar identidad y estilos</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Redes sociales</h2>
+                    <div class="field-grid">
+                        <label>Facebook<input id="sFacebook" placeholder="https://facebook.com/…"></label>
+                        <label>Instagram<input id="sInstagram" placeholder="https://instagram.com/…"></label>
+                        <label>YouTube<input id="sYoutube" placeholder="https://youtube.com/@…"></label>
+                        <label>TikTok<input id="sTiktok" placeholder="https://tiktok.com/@…"></label>
+                        <label>X<input id="sX" placeholder="https://x.com/…"></label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab" id="tab-chrome">
+                <div class="page-head">
+                    <h1>Cabecera y pie</h1>
+                    <p>Controla el menú, el botón principal de la cabecera y la información del pie de página.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Cabecera</h2>
+                    <div class="field-grid">
+                        <label class="switch-field">Mostrar cabecera
+                            <input id="hVisible" class="switch" type="checkbox">
+                        </label>
+                        <label class="switch-field">Cabecera fija al hacer scroll
+                            <input id="hSticky" class="switch" type="checkbox">
+                        </label>
+                        <label>Texto del botón principal<input id="hCtaText" placeholder="Ej. Contáctanos"></label>
+                        <label>Enlace del botón principal<input id="hCtaLink" placeholder="#contacto"></label>
+                    </div>
+
+                    <h3>Menú de navegación</h3>
+                    <p class="muted small">Usa anclas como <code>#software</code> o enlaces completos como <code>https://…</code>.</p>
+                    <div id="navList" class="nav-list"></div>
+                    <button id="addNav" class="btn ghost sm" type="button">Agregar enlace</button>
+                </div>
+
+                <div class="panel">
+                    <h2>Pie de página</h2>
+                    <div class="field-grid">
+                        <label class="switch-field">Mostrar pie de página
+                            <input id="fVisible" class="switch" type="checkbox">
+                        </label>
+                        <label class="wide">Texto del pie<textarea id="fText" rows="3" placeholder="Describe tu marca en una frase"></textarea></label>
+                        <label class="wide">Aviso de copyright<input id="fCopyright" placeholder="© 2026 CodeMaster. Todos los derechos reservados."></label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="saveChrome" class="btn primary" type="button">Guardar cabecera y pie</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab" id="tab-settings">
+                <div class="page-head">
+                    <h1>Conexión y respaldo</h1>
+                    <p>Estado de la nube, copias de seguridad y contenido de ejemplo.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Conexión</h2>
+                    <p id="connectionStatus">Comprobando conexión…</p>
+                    <p class="muted small">El panel guarda en Supabase (Auth + Base de datos + Storage). La página pública lee esos datos automáticamente.</p>
+                    <div class="form-actions">
+                        <button id="saveNow" class="btn primary" type="button">Guardar ahora</button>
+                        <button id="reloadData" class="btn ghost" type="button">Recargar desde la nube</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Copia de seguridad</h2>
+                    <p class="muted small">Exporta todo el contenido a un archivo JSON o restaura una copia anterior.</p>
+                    <div class="form-actions">
+                        <button id="exportBtn" class="btn ghost" type="button">Exportar JSON</button>
+                        <label class="btn ghost file-label">Importar JSON
+                            <input id="importFile" type="file" accept="application/json" hidden>
+                        </label>
+                        <button id="restoreDemo" class="btn danger" type="button">Restaurar contenido de ejemplo</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Cómo se publica</h2>
+                    <p class="muted">Al guardar, el contenido se escribe en Supabase y la página pública lo muestra al recargar. No necesitas volver a subir el sitio a GitHub por cada cambio. Si el sitio está abierto en otra pestaña, se actualiza en segundos.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="uploadOverlay" class="upload-overlay hidden" aria-hidden="true"><span class="spinner"></span><p>Subiendo imagen…</p></div>
+
+    <script src="supabase-config.js"></script>
+    <script src="content.js"></script>
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
