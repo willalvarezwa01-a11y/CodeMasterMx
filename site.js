@@ -6,8 +6,10 @@ const modal = document.getElementById("productModal");
 const modalBody = document.getElementById("modalBody");
 const toTop = document.getElementById("toTop");
 const intro = document.getElementById("intro");
-const introVideo = document.getElementById("introVideo");
+const introLogo = document.getElementById("introLogo");
 const introSkip = document.getElementById("introSkip");
+const introLabelTop = document.getElementById("introLabelTop");
+const introLabelBottom = document.getElementById("introLabelBottom");
 
 const SCHEMA = window.CM_CONTENT;
 const normalizeContent = SCHEMA.normalizeContent;
@@ -129,6 +131,22 @@ function renderNav() {
             return '<a href="' + esc(href) + '"' + linkAttrs(href) + ">" + esc(link.label) + "</a>";
         })
         .join("");
+}
+
+const INTRO_LOGO_FALLBACK = "assets/logo-codemaster.jpg";
+
+function syncIntroBrand(brand) {
+    if (introLogo) {
+        const src = brand.logo || INTRO_LOGO_FALLBACK;
+        introLogo.onerror = () => {
+            introLogo.onerror = null;
+            introLogo.src = INTRO_LOGO_FALLBACK;
+        };
+        if (introLogo.getAttribute("src") !== src) introLogo.src = src;
+        introLogo.alt = brand.name;
+    }
+    if (introLabelTop) introLabelTop.textContent = brand.name + " // Sistema en línea";
+    if (introLabelBottom && brand.tagline) introLabelBottom.textContent = brand.tagline;
 }
 
 function renderHeader() {
@@ -621,6 +639,7 @@ function renderAll(nextContent) {
     const brand = content.brand;
 
     applyTheme(brand);
+    syncIntroBrand(brand);
 
     document.title = brand.tagline ? brand.name + " · " + brand.tagline : brand.name;
     setMeta("metaDescription", brand.description || brand.tagline || "Software, herramientas y proyectos tecnológicos.");
@@ -887,10 +906,13 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 const INTRO_SEEN_KEY = "cm-intro-seen";
+const INTRO_DURATION = 6200;
+let introTimer = 0;
 
 function closeIntro() {
     if (!intro || intro.hidden || intro.classList.contains("is-leaving")) return;
 
+    clearTimeout(introTimer);
     intro.classList.add("is-leaving");
     document.body.classList.remove("intro-open");
 
@@ -900,8 +922,6 @@ function closeIntro() {
         /* sessionStorage puede estar bloqueado */
     }
 
-    if (introVideo) introVideo.pause();
-
     setTimeout(() => {
         intro.hidden = true;
         intro.classList.remove("is-leaving");
@@ -909,7 +929,7 @@ function closeIntro() {
 }
 
 function startIntro() {
-    if (!intro || !introVideo) return;
+    if (!intro) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const params = new URLSearchParams(location.search);
@@ -923,24 +943,12 @@ function startIntro() {
         }
     }
 
-    const portrait = window.matchMedia("(max-width: 820px) and (orientation: portrait)").matches;
-    introVideo.poster = portrait ? "assets/intro-portrait-poster.webp" : "assets/intro-poster.webp";
-    introVideo.src = portrait ? "assets/intro-portrait.mp4" : "assets/intro.mp4";
-
     intro.hidden = false;
     document.body.classList.add("intro-open");
 
-    introVideo.addEventListener("ended", closeIntro, { once: true });
-    introVideo.addEventListener("error", closeIntro, { once: true });
     if (introSkip) introSkip.addEventListener("click", closeIntro);
 
-    introVideo.load();
-    const playback = introVideo.play();
-    if (playback && typeof playback.catch === "function") playback.catch(closeIntro);
-
-    setTimeout(() => {
-        if (intro && !intro.hidden) closeIntro();
-    }, 9000);
+    introTimer = setTimeout(closeIntro, INTRO_DURATION);
 }
 
 startIntro();
