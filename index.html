@@ -86,6 +86,10 @@
             <nav id="siteNav" class="site-nav" aria-label="Navegación principal"></nav>
 
             <div class="header-actions">
+                <button id="cartOpenBtn" class="btn btn-ghost btn-sm" type="button" data-open-cart aria-label="Ver pedido">
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    Pedido (<span id="cartCountText">0</span>)
+                </button>
                 <a id="headerCta" class="btn btn-primary btn-sm" hidden></a>
                 <button id="menuBtn" class="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="siteNav">
                     <span></span><span></span><span></span>
@@ -110,6 +114,22 @@
             <div id="modalBody" class="modal-body"></div>
         </div>
     </div>
+
+    <div id="cartDrawer" class="drawer" hidden>
+        <div class="drawer-backdrop" data-close-cart></div>
+        <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+            <div class="drawer-head">
+                <div>
+                    <small>Venta web · CodeMaster</small>
+                    <h2 id="cartTitle">Tu pedido / cotización</h2>
+                </div>
+                <button class="modal-close static" type="button" data-close-cart aria-label="Cerrar">×</button>
+            </div>
+            <div id="cartBody" class="drawer-body"></div>
+        </aside>
+    </div>
+
+    <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
 
     <button id="toTop" class="to-top" type="button" aria-label="Volver arriba" hidden>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5l7 7-1.4 1.4L13 8.8V19h-2V8.8L6.4 13.4 5 12z" fill="currentColor"/></svg>

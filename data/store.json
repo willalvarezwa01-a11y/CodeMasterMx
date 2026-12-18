@@ -1,0 +1,480 @@
+{
+  "version": 7,
+  "brand": {
+    "name": "CodeMaster",
+    "tagline": "Sistemas completos y software profesional para tu negocio.",
+    "description": "Desarrollamos sistemas listos para operar: punto de venta completo, control de inventario, plataformas web y herramientas a medida.",
+    "email": "codemastermx20@gmail.com",
+    "whatsapp": "",
+    "logo": "assets/logo-codemaster.svg",
+    "accent": "#0ea5e9",
+    "accent2": "#38bdf8",
+    "background": "#070b12",
+    "surface": "#0e1522",
+    "textColor": "#f1f5f9",
+    "font": "Plus Jakarta Sans",
+    "radius": 12,
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "youtube": "",
+      "tiktok": "",
+      "x": ""
+    }
+  },
+  "header": {
+    "visible": true,
+    "sticky": true,
+    "ctaText": "Solicitar cotización",
+    "ctaLink": "#contacto",
+    "nav": [
+      {
+        "label": "Inicio",
+        "href": "#inicio"
+      },
+      {
+        "label": "Sistemas",
+        "href": "#software"
+      },
+      {
+        "label": "Respaldo",
+        "href": "#credenciales"
+      },
+      {
+        "label": "Contacto",
+        "href": "#contacto"
+      }
+    ]
+  },
+  "footer": {
+    "visible": true,
+    "text": "Sistemas completos de punto de venta, gestión empresarial y software a medida.",
+    "copyright": ""
+  },
+  "blocks": [
+    {
+      "id": "inicio",
+      "type": "hero",
+      "visible": true,
+      "eyebrow": "Sistemas listos para operar",
+      "title": "Software y sistemas completos para vender y administrar mejor",
+      "text": "Adquiere nuestro sistema POS completo, plataformas de inventario y facturación, o solicita un sistema adaptado a tu operación.",
+      "image": "/src/assets/images/pos_system_complete_1797559278849.jpg",
+      "imageAlt": "Terminal de punto de venta CodeMaster POS Completo con impresora térmica y escáner",
+      "imagePosition": "right",
+      "buttonText": "Explorar sistemas",
+      "buttonLink": "#software",
+      "buttonText2": "Publicar sistema",
+      "buttonLink2": "#agregar-sistema",
+      "align": "left",
+      "width": 100,
+      "padding": 84,
+      "fontSize": 52,
+      "color": "#f1f5f9",
+      "background": "#070b12",
+      "items": [
+        {
+          "value": "POS",
+          "label": "Punto de venta completo"
+        },
+        {
+          "value": "100%",
+          "label": "Desarrollo propio"
+        },
+        {
+          "value": "1:1",
+          "label": "Instalación y soporte"
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "type": "software",
+      "visible": true,
+      "eyebrow": "Catálogo comercial",
+      "title": "Sistemas y software en venta",
+      "text": "Compara módulos, precios y licencias. También puedes agregar o editar tus propios sistemas en venta directamente desde aquí.",
+      "image": "",
+      "imageAlt": "",
+      "imagePosition": "left",
+      "buttonText": "",
+      "buttonLink": "",
+      "buttonText2": "",
+      "buttonLink2": "",
+      "align": "left",
+      "width": 100,
+      "padding": 80,
+      "fontSize": 36,
+      "color": "#f1f5f9",
+      "background": "#070b12",
+      "items": []
+    },
+    {
+      "id": "banner-confianza",
+      "type": "banner",
+      "visible": true,
+      "eyebrow": "Implementación llave en mano",
+      "title": "Tecnología con respaldo e instalación directa",
+      "text": "Cada sistema incluye configuración inicial, pruebas operativas y acompañamiento directo para que tu equipo trabaje sin fricciones.",
+      "image": "",
+      "imageAlt": "",
+      "imagePosition": "left",
+      "buttonText": "Ver respaldo",
+      "buttonLink": "#credenciales",
+      "buttonText2": "Hablar con soporte",
+      "buttonLink2": "#contacto",
+      "align": "left",
+      "width": 100,
+      "padding": 64,
+      "fontSize": 34,
+      "color": "#f1f5f9",
+      "background": "#0b111c",
+      "items": [
+        {
+          "value": "100%",
+          "label": "Código propio"
+        },
+        {
+          "value": "0",
+          "label": "Datos compartidos"
+        },
+        {
+          "value": "24/7",
+          "label": "Atención directa"
+        },
+        {
+          "value": "+7",
+          "label": "Sistemas activos"
+        }
+      ]
+    },
+    {
+      "id": "credenciales",
+      "type": "credentials",
+      "visible": true,
+      "eyebrow": "Garantía y estándares",
+      "title": "Estándares de calidad en cada entrega",
+      "text": "Seguridad, respaldo de datos y soporte técnico humano incluidos en nuestros sistemas.",
+      "image": "",
+      "imageAlt": "",
+      "imagePosition": "left",
+      "buttonText": "Solicitar demostración",
+      "buttonLink": "#contacto",
+      "buttonText2": "",
+      "buttonLink2": "",
+      "align": "left",
+      "width": 100,
+      "padding": 80,
+      "fontSize": 34,
+      "color": "#f1f5f9",
+      "background": "#070b12",
+      "items": []
+    },
+    {
+      "id": "contacto",
+      "type": "contact",
+      "visible": true,
+      "eyebrow": "Contacto directo",
+      "title": "Cotiza tu sistema o pide una demostración",
+      "text": "Cuéntanos qué giro tiene tu negocio y preparamos una propuesta con software, hardware opcional y puesta en marcha.",
+      "image": "",
+      "imageAlt": "",
+      "imagePosition": "left",
+      "buttonText": "",
+      "buttonLink": "",
+      "buttonText2": "",
+      "buttonLink2": "",
+      "align": "center",
+      "width": 100,
+      "padding": 80,
+      "fontSize": 34,
+      "color": "#f1f5f9",
+      "background": "#0b111c",
+      "items": []
+    }
+  ],
+  "products": [
+    {
+      "id": "codemaster-pos",
+      "name": "CodeMaster POS Completo",
+      "category": "Punto de venta",
+      "systemType": "Sistema completo",
+      "price": 6500,
+      "currency": "MXN",
+      "billing": "Pago único",
+      "includesHardware": true,
+      "featured": true,
+      "delivery": "Instalación remota o presencial",
+      "version": "2.4",
+      "status": "Disponible",
+      "licenseType": "Comercial",
+      "license": "Licencia permanente por sucursal",
+      "description": "Sistema completo de punto de venta para tiendas, abarrotes, farmacias y comercios: cobro rápido, control de inventario, cortes de caja e impresión térmica.",
+      "features": [
+        "Cobro ágil con lector de código de barras y pantalla táctil",
+        "Control de inventario con alertas de stock mínimo",
+        "Impresión de tickets térmicos, cortes X/Z y reportes diarios",
+        "Gestión de clientes, créditos, proveedores y usuarios por rol"
+      ],
+      "modules": [
+        "Caja rápida",
+        "Inventario",
+        "Código de barras",
+        "Tickets térmicos",
+        "Corte de caja",
+        "Multi-usuario"
+      ],
+      "requirements": "Windows 10/11 · 4 GB RAM · Compatible con impresora térmica 58/80 mm y escáner USB",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "/src/assets/images/pos_system_complete_1797559278849.jpg",
+      "badge": "Más vendido",
+      "published": true
+    },
+    {
+      "id": "codemaster-erp",
+      "name": "CodeMaster ERP & Facturación",
+      "category": "Gestión empresarial",
+      "systemType": "Sistema completo",
+      "price": 8900,
+      "currency": "MXN",
+      "billing": "Pago único",
+      "includesHardware": false,
+      "featured": true,
+      "delivery": "Implementación en servidor o nube",
+      "version": "1.8",
+      "status": "Disponible",
+      "licenseType": "Comercial",
+      "license": "Licencia empresarial multi-sucursal",
+      "description": "Plataforma integral para controlar compras, almacenes, facturación electrónica, cuentas por cobrar y rentabilidad por sucursal en un solo panel.",
+      "features": [
+        "Control de almacenes y traspasos entre sucursales",
+        "Facturación, cotizaciones y notas de remisión",
+        "Cuentas por cobrar, pagar y flujo de efectivo",
+        "Reportes ejecutivos exportables a Excel y PDF"
+      ],
+      "modules": [
+        "Multi-sucursal",
+        "Facturación",
+        "Almacén",
+        "Finanzas",
+        "Reportes"
+      ],
+      "requirements": "Navegador moderno o servidor Windows/Linux · Conexión a internet para sincronización",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "/src/assets/images/erp_inventory_system_1797559279157.jpg",
+      "badge": "Empresarial",
+      "published": true
+    },
+    {
+      "id": "codemaster-ecommerce",
+      "name": "Tienda Web & Pedidos",
+      "category": "Comercio electrónico",
+      "systemType": "Plataforma web",
+      "price": 5400,
+      "currency": "MXN",
+      "billing": "Pago único",
+      "includesHardware": false,
+      "featured": false,
+      "delivery": "Publicación en dominio propio",
+      "version": "2.0",
+      "status": "Disponible",
+      "licenseType": "Comercial",
+      "license": "Instalación completa en tu dominio",
+      "description": "Catálogo web autoadministrable con carrito de compras, gestión de envíos, seguimiento de pedidos y notificaciones directas por WhatsApp o correo.",
+      "features": [
+        "Catálogo responsivo con variantes, precios y stock",
+        "Panel de administración de pedidos y guías de envío",
+        "Integración con pasarelas de pago y WhatsApp",
+        "Optimizado para buscadores y carga rápida en móvil"
+      ],
+      "modules": [
+        "Catálogo web",
+        "Carrito",
+        "Seguimiento",
+        "Panel admin"
+      ],
+      "requirements": "Dominio y hosting web o servidor en la nube",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "/src/assets/images/ecommerce_web_system_1797559278505.jpg",
+      "badge": "Llave en mano",
+      "published": true
+    },
+    {
+      "id": "cm-shield",
+      "name": "CM-Shield",
+      "category": "Seguridad",
+      "systemType": "Software de escritorio",
+      "price": 1200,
+      "currency": "MXN",
+      "billing": "Anual",
+      "includesHardware": false,
+      "featured": false,
+      "delivery": "Descarga inmediata",
+      "version": "0.9",
+      "status": "Disponible",
+      "licenseType": "Comercial",
+      "license": "Licencia anual por equipo",
+      "description": "Herramienta ligera de supervisión y análisis de seguridad para equipos Windows, con alertas claras de procesos sospechosos.",
+      "features": [
+        "Monitoreo de procesos en segundo plano",
+        "Alertas de actividad inusual en tiempo real",
+        "Consumo mínimo de memoria y panel claro"
+      ],
+      "modules": [
+        "Monitoreo",
+        "Alertas",
+        "Auditoría"
+      ],
+      "requirements": "Windows 10/11 · 4 GB de RAM",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "assets/covers/cm-shield.webp",
+      "badge": "Seguridad",
+      "published": true
+    },
+    {
+      "id": "codemaster-tv",
+      "name": "CodeMaster TV",
+      "category": "Multimedia",
+      "systemType": "App / Multimedia",
+      "price": 950,
+      "currency": "MXN",
+      "billing": "Pago único",
+      "includesHardware": false,
+      "featured": false,
+      "delivery": "Instalación remota",
+      "version": "0.8",
+      "status": "Disponible",
+      "licenseType": "Prueba",
+      "license": "Licencia personal o comercial",
+      "description": "Reproductor multimedia rápido y ligero con catálogo organizado por categorías, pensado para pantallas grandes y Smart TV.",
+      "features": [
+        "Reproductor rápido y estable en pantalla completa",
+        "Catálogo por categorías y favoritos",
+        "Compatible con Android y Smart TV"
+      ],
+      "modules": [
+        "Reproductor HD",
+        "Categorías",
+        "Smart TV"
+      ],
+      "requirements": "Android 8+ · 2 GB de RAM",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "assets/covers/codemaster-tv.webp",
+      "badge": "",
+      "published": true
+    },
+    {
+      "id": "codemaster-radio",
+      "name": "CodeMaster Radio",
+      "category": "Audio digital",
+      "systemType": "Plataforma web",
+      "price": 1500,
+      "currency": "MXN",
+      "billing": "Pago único",
+      "includesHardware": false,
+      "featured": false,
+      "delivery": "Instalación en servidor",
+      "version": "0.6",
+      "status": "Disponible",
+      "licenseType": "Comercial",
+      "license": "Licencia por estación",
+      "description": "Sistema de transmisión y programación de audio en línea con panel simple para locutores y horarios configurables.",
+      "features": [
+        "Transmisión continua de audio estable",
+        "Programación automática por horarios",
+        "Panel de control para locutores"
+      ],
+      "modules": [
+        "Streaming",
+        "Programación",
+        "Panel locutor"
+      ],
+      "requirements": "Navegador moderno · Conexión estable",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "assets/covers/codemaster-radio.webp",
+      "badge": "",
+      "published": true
+    },
+    {
+      "id": "duel-master",
+      "name": "DUEL MASTER",
+      "category": "Videojuego",
+      "systemType": "Plataforma web",
+      "price": 0,
+      "currency": "MXN",
+      "billing": "Gratis",
+      "includesHardware": false,
+      "featured": false,
+      "delivery": "Acceso web inmediato",
+      "version": "Demo",
+      "status": "Disponible",
+      "licenseType": "Gratis",
+      "license": "Uso personal gratuito",
+      "description": "Juego de duelos rápidos en el navegador con controles directos y partidas cortas sin necesidad de instalar nada.",
+      "features": [
+        "Duelos rápidos directamente en el navegador",
+        "Controles simples y responsivos",
+        "Sin descargas ni instalaciones"
+      ],
+      "modules": [
+        "Modo duelo",
+        "Multijugador local"
+      ],
+      "requirements": "Navegador moderno",
+      "downloadUrl": "",
+      "demoUrl": "",
+      "image": "assets/covers/duel-master.webp",
+      "badge": "",
+      "published": true
+    }
+  ],
+  "credentials": [
+    {
+      "id": "cred-desarrollo-seguro",
+      "title": "Desarrollo seguro de software",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Revisión de código, control de versiones y pruebas en cada entrega para reducir riesgos operativos.",
+      "image": "",
+      "link": "",
+      "published": true
+    },
+    {
+      "id": "cred-proteccion-datos",
+      "title": "Protección de datos y privacidad",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Respaldos automáticos y buenas prácticas para proteger la información comercial de tu negocio.",
+      "image": "",
+      "link": "",
+      "published": true
+    },
+    {
+      "id": "cred-soporte-directo",
+      "title": "Capacitación y soporte directo",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Acompañamiento humano desde la instalación inicial hasta la operación diaria de tu equipo.",
+      "image": "",
+      "link": "",
+      "published": true
+    },
+    {
+      "id": "cred-calidad-entrega",
+      "title": "Control de calidad en cada entrega",
+      "issuer": "CodeMaster",
+      "year": "2026",
+      "description": "Pruebas funcionales completas con impresoras, escáneres y flujos reales antes de entregar.",
+      "image": "",
+      "link": "",
+      "published": true
+    }
+  ],
+  "videos": []
+}

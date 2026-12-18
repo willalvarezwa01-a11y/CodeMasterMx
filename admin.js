@@ -468,6 +468,14 @@ function productCover(product) {
     return "";
 }
 
+function formatAdminPrice(product) {
+    if (product.price == null || product.price === "") return "Cotizar";
+    const num = Number(product.price);
+    if (!Number.isFinite(num)) return "Cotizar";
+    if (num === 0) return "Gratis";
+    return "$" + num.toLocaleString("es-MX") + " " + (product.currency || "MXN");
+}
+
 function renderProducts() {
     const list = $("productList");
 
@@ -486,7 +494,7 @@ function renderProducts() {
                 "</div>" +
                 '<div class="record-info">' +
                     "<b>" + esc(product.name) + "</b>" +
-                    "<small>" + esc(product.category || "Sin categoría") + " · " + esc(product.version || "Sin versión") + " · " + esc(product.licenseType) + " · " + (product.published ? "Publicado" : "Oculto") + "</small>" +
+                    "<small>" + esc(product.category || "Sin categoría") + " · " + esc(formatAdminPrice(product)) + " · " + esc(product.version || "Sin versión") + " · " + (product.published ? "Publicado" : "Oculto") + "</small>" +
                 "</div>" +
                 '<div class="record-tools">' +
                     '<button class="icon-btn" type="button" data-pmove="' + index + '" data-dir="-1" title="Subir" ' + (index === 0 ? "disabled" : "") + ">↑</button>" +
@@ -515,8 +523,14 @@ function openProductForm(product) {
     $("pBadge").value = item.badge || "";
     $("pDownload").value = item.downloadUrl || "";
     $("pLicense").value = item.license || "";
+    $("pPrice").value = item.price != null ? item.price : "";
+    $("pCurrency").value = item.currency === "USD" ? "USD" : "MXN";
+    $("pBilling").value = item.billing || "";
+    $("pDelivery").value = item.delivery || "";
+    $("pHardware").checked = Boolean(item.includesHardware);
     $("pDescription").value = item.description || "";
     $("pFeatures").value = (item.features || []).join("\n");
+    $("pModules").value = (item.modules || []).join("\n");
     $("pRequirements").value = item.requirements || "";
     $("pPublished").checked = item.published !== false;
     setPreview($("pImagePreview"), $("pImagePlaceholder"), productDraftImage);
@@ -540,6 +554,9 @@ function saveProduct() {
         return;
     }
 
+    const rawPrice = $("pPrice").value.trim();
+    const parsedPrice = rawPrice === "" ? null : (Number.isFinite(Number(rawPrice)) ? Math.max(0, Number(rawPrice)) : null);
+
     const product = {
         id: editingProduct || "product-" + randomId().slice(0, 8),
         name,
@@ -548,9 +565,15 @@ function saveProduct() {
         status: $("pStatus").value,
         licenseType: $("pLicenseType").value,
         license: $("pLicense").value,
+        price: parsedPrice,
+        currency: $("pCurrency").value === "USD" ? "USD" : "MXN",
+        billing: $("pBilling").value.trim(),
+        delivery: $("pDelivery").value.trim(),
+        includesHardware: $("pHardware").checked,
         badge: $("pBadge").value,
         description: $("pDescription").value,
         features: splitLines($("pFeatures").value),
+        modules: splitLines($("pModules").value),
         requirements: $("pRequirements").value,
         downloadUrl: $("pDownload").value,
         image: productDraftImage,
@@ -895,6 +918,7 @@ async function boot() {
 
     try {
         await loadCloud();
+        loadOrders();
         showApp();
     } catch (error) {
         console.error(error);
@@ -903,11 +927,75 @@ async function boot() {
     }
 }
 
+/* ---------- Pedidos web ---------- */
+
+const ORDER_STATUSES = ["Pendiente", "En seguimiento", "Confirmado", "Entregado", "Cancelado"];
+
+function renderOrders(orders) {
+    const list = $("ordersList");
+    if (!list) return;
+
+    if (!orders || !orders.length) {
+        list.innerHTML = '<div class="empty">Todavía no hay pedidos web registrados desde el sitio público.</div>';
+        return;
+    }
+
+    list.innerHTML = orders.map(order => {
+        const customer = order.customer || {};
+        const totalText = order.total > 0
+            ? "$" + Number(order.total).toLocaleString("es-MX") + " " + (order.currency || "MXN")
+            : "Por cotizar";
+        const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString() : "";
+
+        return (
+            '<div class="order-card">' +
+                '<div class="order-head">' +
+                    "<div>" +
+                        "<b>" + esc(order.orderId) + " · " + esc(customer.name || "Cliente") + "</b>" +
+                        "<small>" + esc(dateText) + (customer.business ? " · " + esc(customer.business) : "") + "</small>" +
+                    "</div>" +
+                    '<select class="order-status" data-order-status="' + esc(order.orderId) + '" aria-label="Estado del pedido">' +
+                        ORDER_STATUSES.map(status =>
+                            '<option value="' + esc(status) + '"' + (order.status === status ? " selected" : "") + ">" + esc(status) + "</option>"
+                        ).join("") +
+                    "</select>" +
+                "</div>" +
+                '<div class="order-meta">' +
+                    "<span><b>Total:</b> " + esc(totalText) + "</span>" +
+                    (customer.phone ? "<span><b>Tel/WhatsApp:</b> " + esc(customer.phone) + "</span>" : "") +
+                    (customer.email ? "<span><b>Correo:</b> " + esc(customer.email) + "</span>" : "") +
+                    (customer.modality ? "<span><b>Modalidad:</b> " + esc(customer.modality) + "</span>" : "") +
+                "</div>" +
+                '<ul class="order-items">' +
+                    (order.items || []).map(item =>
+                        "<li>" + esc(item.qty || 1) + "× " + esc(item.name) + " — " + esc(formatAdminPrice(item)) + "</li>"
+                    ).join("") +
+                "</ul>" +
+                (customer.notes ? '<p class="order-notes"><b>Notas:</b> ' + esc(customer.notes) + "</p>" : "") +
+            "</div>"
+        );
+    }).join("");
+}
+
+async function loadOrders() {
+    const list = $("ordersList");
+    if (!list) return;
+    try {
+        const response = await fetch("/api/orders", { cache: "no-store" });
+        if (!response.ok) throw new Error("No se pudieron cargar los pedidos.");
+        const payload = await response.json();
+        renderOrders(payload.orders || []);
+    } catch (error) {
+        list.innerHTML = '<div class="empty">' + esc(error.message || "Error al consultar pedidos.") + "</div>";
+    }
+}
+
 /* ---------- Navegación ---------- */
 
 const TITLES = {
     builder: "Constructor visual",
     products: "Software y programas",
+    orders: "Pedidos web",
     credentials: "Credenciales y certificados",
     videos: "Videos",
     brand: "Marca y estilo",
@@ -925,6 +1013,7 @@ document.querySelectorAll(".nav").forEach(button => {
         if (tab) tab.classList.add("active");
         $("tabTitle").textContent = TITLES[button.dataset.tab] || button.textContent.trim();
         $("app").classList.remove("side-open");
+        if (button.dataset.tab === "orders") loadOrders();
     });
 });
 
@@ -1075,6 +1164,35 @@ $("removePImage").addEventListener("click", () => {
     setPreview($("pImagePreview"), $("pImagePlaceholder"), "");
     toast("Portada quitada. Guarda la ficha para aplicar el cambio.");
 });
+
+/* ---------- Eventos: pedidos web ---------- */
+
+if ($("refreshOrders")) {
+    $("refreshOrders").addEventListener("click", async () => {
+        await loadOrders();
+        toast("Lista de pedidos actualizada.");
+    });
+}
+
+if ($("ordersList")) {
+    $("ordersList").addEventListener("change", async event => {
+        const select = event.target.closest("[data-order-status]");
+        if (!select) return;
+        const orderId = select.dataset.orderStatus;
+        const status = select.value;
+        try {
+            const response = await fetch("/api/orders/" + encodeURIComponent(orderId), {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status })
+            });
+            if (!response.ok) throw new Error("No se pudo actualizar el estado.");
+            toast("Pedido " + orderId + " actualizado a «" + status + "».");
+        } catch (error) {
+            toast(error.message, true);
+        }
+    });
+}
 
 /* ---------- Eventos: credenciales ---------- */
 

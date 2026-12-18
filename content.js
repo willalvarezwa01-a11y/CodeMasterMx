@@ -127,6 +127,10 @@
 
   function normalizeProduct(product) {
     const source = obj(product);
+    const rawPrice = source.price;
+    const price = rawPrice === "" || rawPrice == null
+      ? null
+      : (Number.isFinite(Number(rawPrice)) ? Math.max(0, Number(rawPrice)) : null);
     return {
       id: str(source.id).trim() || uid("product"),
       name: str(source.name).trim(),
@@ -135,6 +139,12 @@
       status: str(source.status).trim(),
       licenseType: str(source.licenseType).trim() || "Por definir",
       license: str(source.license).trim(),
+      price,
+      currency: str(source.currency).trim() === "USD" ? "USD" : "MXN",
+      billing: str(source.billing).trim() || (price === 0 ? "Gratis" : (price != null ? "Pago único" : "")),
+      delivery: str(source.delivery).trim(),
+      includesHardware: bool(source.includesHardware, false),
+      modules: featureList(source.modules),
       description: str(source.description).trim(),
       features: featureList(source.features),
       requirements: str(source.requirements).trim(),

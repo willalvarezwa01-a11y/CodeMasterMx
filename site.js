@@ -4,6 +4,10 @@ const navEl = document.getElementById("siteNav");
 const footerEl = document.getElementById("siteFooter");
 const modal = document.getElementById("productModal");
 const modalBody = document.getElementById("modalBody");
+const cartDrawer = document.getElementById("cartDrawer");
+const cartBody = document.getElementById("cartBody");
+const cartCountText = document.getElementById("cartCountText");
+const siteToast = document.getElementById("siteToast");
 const toTop = document.getElementById("toTop");
 const intro = document.getElementById("intro");
 const introLogo = document.getElementById("introLogo");
@@ -17,6 +21,52 @@ const normalizeContent = SCHEMA.normalizeContent;
 let content = null;
 let revealObserver = null;
 let navObserver = null;
+let toastTimer = 0;
+
+const CART_STORAGE_KEY = "cm_quote_cart_v1";
+
+function loadCart() {
+    try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+let cart = loadCart();
+
+function saveCart() {
+    try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+        /* localStorage puede estar deshabilitado */
+    }
+    updateCartCount();
+}
+
+function updateCartCount() {
+    if (!cartCountText) return;
+    const totalQty = cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+    cartCountText.textContent = String(totalQty);
+}
+
+function showToast(message) {
+    if (!siteToast) return;
+    siteToast.textContent = message;
+    siteToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => siteToast.classList.remove("show"), 2600);
+}
+
+function formatMoney(price, currency) {
+    if (price == null || price === "") return "Cotizar";
+    const num = Number(price);
+    if (!Number.isFinite(num)) return "Cotizar";
+    if (num === 0) return "Gratis";
+    return "$" + num.toLocaleString("es-MX") + " " + (currency || "MXN");
+}
 
 const $ = id => document.getElementById(id);
 
@@ -33,6 +83,7 @@ const ICON = {
     check: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     download: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v12m0 0l5-5m-5 5l-5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     mail: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
     whatsapp: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 8.4c.3-.1.6 0 .8.3l.9 1.4c.1.2.1.5 0 .7l-.5.7c.5 1 1.3 1.8 2.3 2.3l.7-.5c.2-.1.5-.2.7 0l1.4.8c.3.2.4.5.3.8-.2 1-1.1 1.6-2.1 1.6-2.9 0-5.3-2.4-5.3-5.3 0-1 .6-1.9 1.6-2.1z" fill="currentColor"/></svg>',
     play: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
@@ -238,7 +289,7 @@ function renderFooter() {
                 "</div>" +
                 '<div class="footer-col">' +
                     "<h4>Navegación</h4>" +
-                    '<div class="footer-links">' + (navLinks || '<a href="#page">Inicio</a>') + "</div>" +
+                    '<div class="footer-links">' + (navLinks || '<a href="#page">Inicio</a>') + '<a href="admin.html">Administrar sitio</a></div>' +
                 "</div>" +
                 '<div class="footer-col">' +
                     "<h4>Redes</h4>" +
@@ -393,6 +444,8 @@ function renderProductCard(product) {
     const initial = (product.name || "?").trim().charAt(0).toUpperCase();
     const features = product.features.slice(0, 3);
     const license = product.badge || product.licenseType;
+    const priceLabel = formatMoney(product.price, product.currency);
+    const billingLabel = product.billing || product.licenseType || "Licencia";
 
     return (
         '<article class="p-card reveal" data-category="' + esc(product.category) + '">' +
@@ -409,13 +462,19 @@ function renderProductCard(product) {
                 (features.length
                     ? '<ul class="p-features">' + features.map(f => "<li>" + ICON.check + "<span>" + esc(f) + "</span></li>").join("") + "</ul>"
                     : "") +
+                '<div class="p-price-row">' +
+                    '<span class="p-price">' + esc(priceLabel) + "</span>" +
+                    '<span class="p-billing">' + esc(billingLabel) + "</span>" +
+                "</div>" +
+                (product.includesHardware ? '<p class="p-hw-note">Opción de kit físico / hardware compatible</p>' : "") +
                 '<dl class="p-meta">' +
                     '<div><dt>Versión</dt><dd>' + esc(product.version || "—") + "</dd></div>" +
                     '<div><dt>Estado</dt><dd>' + esc(product.status || "—") + "</dd></div>" +
                 "</dl>" +
                 '<div class="p-actions">' +
+                    '<button class="btn btn-primary btn-sm" type="button" data-add-cart="' + esc(product.id) + '">' + ICON.cart + "Agregar al pedido</button>" +
                     (product.downloadUrl
-                        ? '<a class="btn btn-primary btn-sm" href="' + esc(product.downloadUrl) + '"' + linkAttrs(product.downloadUrl) + ">" + ICON.download + "Descargar</a>"
+                        ? '<a class="btn btn-ghost btn-sm" href="' + esc(product.downloadUrl) + '"' + linkAttrs(product.downloadUrl) + ">" + ICON.download + "Descargar</a>"
                         : "") +
                     '<button class="btn btn-ghost btn-sm" type="button" data-product-id="' + esc(product.id) + '">Detalles' + ICON.arrow + "</button>" +
                 "</div>" +
@@ -719,6 +778,8 @@ function openProduct(productId) {
     const cover = productCover(product);
     const initial = (product.name || "?").trim().charAt(0).toUpperCase();
     const license = product.badge || product.licenseType;
+    const priceLabel = formatMoney(product.price, product.currency);
+    const billingLabel = product.billing || product.licenseType || "Licencia";
 
     modalBody.innerHTML =
         '<div class="modal-media' + (cover ? "" : " p-media is-empty") + '" data-mono="' + esc(initial) + '">' +
@@ -727,20 +788,28 @@ function openProduct(productId) {
         '<div class="modal-content">' +
             (product.category ? '<span class="p-cat">' + esc(product.category) + "</span>" : "") +
             "<h3 id=\"modalTitle\">" + esc(product.name) + "</h3>" +
+            '<div class="modal-price-box">' +
+                "<div><strong>" + esc(priceLabel) + "</strong><span>" + esc(billingLabel) + "</span></div>" +
+                "<div><span>" + esc(product.delivery || (product.includesHardware ? "Compatible con hardware POS" : "Entrega digital")) + "</span></div>" +
+            "</div>" +
             (product.description ? '<p class="p-desc">' + esc(product.description) + "</p>" : "") +
             (product.features.length
                 ? '<ul class="p-features">' + product.features.map(f => "<li>" + ICON.check + "<span>" + esc(f) + "</span></li>").join("") + "</ul>"
+                : "") +
+            (product.modules && product.modules.length
+                ? '<div class="modal-modules"><h4>Módulos incluidos</h4><ul>' + product.modules.map(m => "<li>" + ICON.check + "<span>" + esc(m) + "</span></li>").join("") + "</ul></div>"
                 : "") +
             '<dl class="modal-meta">' +
                 "<div><dt>Versión</dt><dd>" + esc(product.version || "—") + "</dd></div>" +
                 "<div><dt>Estado</dt><dd>" + esc(product.status || "—") + "</dd></div>" +
                 "<div><dt>Licencia</dt><dd>" + esc(product.license || license) + "</dd></div>" +
-                "<div><dt>Categoría</dt><dd>" + esc(product.category || "—") + "</dd></div>" +
+                "<div><dt>Modalidad</dt><dd>" + esc(product.includesHardware ? "Software + opción hardware" : "Software / digital") + "</dd></div>" +
             "</dl>" +
             (product.requirements ? '<p class="modal-requirements"><b>Requisitos:</b><br>' + esc(product.requirements) + "</p>" : "") +
             '<div class="modal-actions">' +
+                '<button class="btn btn-primary" type="button" data-add-cart="' + esc(product.id) + '" data-open-after="1">' + ICON.cart + "Agregar al pedido</button>" +
                 (product.downloadUrl
-                    ? '<a class="btn btn-primary" href="' + esc(product.downloadUrl) + '"' + linkAttrs(product.downloadUrl) + ">" + ICON.download + "Descargar</a>"
+                    ? '<a class="btn btn-ghost" href="' + esc(product.downloadUrl) + '"' + linkAttrs(product.downloadUrl) + ">" + ICON.download + "Descargar</a>"
                     : "") +
                 (content.brand.email
                     ? '<a class="btn btn-ghost" href="mailto:' + esc(content.brand.email) + "?subject=" + encodeURIComponent("Información sobre " + product.name) + '">' + ICON.mail + "Solicitar información</a>"
@@ -756,8 +825,161 @@ function openProduct(productId) {
 
 function closeModal() {
     modal.hidden = true;
-    document.body.style.overflow = "";
+    if (!cartDrawer || cartDrawer.hidden) document.body.style.overflow = "";
     modalBody.innerHTML = "";
+}
+
+function addToCart(productId, openAfter) {
+    if (!content) return;
+    const product = content.products.find(item => item.id === productId);
+    if (!product) return;
+
+    const existing = cart.find(item => item.id === product.id);
+    if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + 1;
+        existing.price = product.price;
+        existing.currency = product.currency;
+        existing.billing = product.billing || product.licenseType;
+        existing.name = product.name;
+    } else {
+        cart.push({
+            id: product.id,
+            name: product.name,
+            category: product.category || "",
+            price: product.price,
+            currency: product.currency || "MXN",
+            billing: product.billing || product.licenseType || "",
+            includesHardware: Boolean(product.includesHardware),
+            qty: 1
+        });
+    }
+
+    saveCart();
+    showToast("Agregado al pedido: " + product.name);
+    if (openAfter) {
+        if (modal && !modal.hidden) closeModal();
+        openCartDrawer();
+    } else if (cartDrawer && !cartDrawer.hidden) {
+        renderCartDrawer();
+    }
+}
+
+function calcCartSummary() {
+    const totals = {};
+    let hasQuote = false;
+    cart.forEach(item => {
+        const qty = Number(item.qty) || 1;
+        if (item.price == null || item.price === "") {
+            hasQuote = true;
+            return;
+        }
+        const curr = item.currency || "MXN";
+        totals[curr] = (totals[curr] || 0) + Number(item.price) * qty;
+    });
+    const currencies = Object.keys(totals);
+    const primaryCurrency = currencies[0] || "MXN";
+    const primaryTotal = totals[primaryCurrency] || 0;
+    const summaryText = currencies.length
+        ? currencies.map(c => "$" + totals[c].toLocaleString("es-MX") + " " + c).join(" + ") + (hasQuote ? " + por cotizar" : "")
+        : "Por cotizar";
+    return { primaryCurrency, primaryTotal, summaryText };
+}
+
+function renderCartDrawer(ticketOrder) {
+    if (!cartBody) return;
+
+    if (ticketOrder) {
+        const whatsapp = content && content.brand && content.brand.whatsapp
+            ? content.brand.whatsapp.replace(/[^\d]/g, "")
+            : "";
+        const waMessage =
+            "Hola, acabo de registrar el pedido " + ticketOrder.orderId + " (" +
+            ticketOrder.items.map(i => i.qty + "x " + i.name).join(", ") +
+            "). Cliente: " + ticketOrder.customer.name +
+            (ticketOrder.customer.business ? " · " + ticketOrder.customer.business : "");
+
+        cartBody.innerHTML =
+            '<div class="order-ticket">' +
+                '<span class="p-cat">Pedido registrado</span>' +
+                "<h3>Folio " + esc(ticketOrder.orderId) + "</h3>" +
+                "<p>Recibimos tu solicitud. Te contactaremos pronto para confirmar la activación, entrega o implementación.</p>" +
+                "<ul>" +
+                    ticketOrder.items.map(item =>
+                        "<li><b>" + esc(item.qty) + "× " + esc(item.name) + "</b> — " + esc(formatMoney(item.price, item.currency)) + "</li>"
+                    ).join("") +
+                "</ul>" +
+                '<div class="cart-summary"><span>Total estimado</span><strong>' + esc(ticketOrder.summaryText || formatMoney(ticketOrder.total, ticketOrder.currency)) + "</strong></div>" +
+                (whatsapp
+                    ? '<a class="btn btn-primary" href="https://wa.me/' + esc(whatsapp) + "?text=" + encodeURIComponent(waMessage) + '" target="_blank" rel="noopener">' + ICON.whatsapp + "Enviar folio por WhatsApp</a>"
+                    : "") +
+                '<button class="btn btn-ghost" type="button" data-close-cart>Seguir viendo el catálogo</button>' +
+            "</div>";
+        return;
+    }
+
+    if (!cart.length) {
+        cartBody.innerHTML =
+            '<div class="cart-empty">' +
+                "<p>Tu pedido está vacío. Agrega cualquier sistema o programa del catálogo para solicitar compra, licencia o cotización.</p>" +
+                '<a class="btn btn-primary btn-sm" href="#software" data-close-cart>Ver catálogo</a>' +
+            "</div>";
+        return;
+    }
+
+    const summary = calcCartSummary();
+
+    cartBody.innerHTML =
+        '<div class="cart-items">' +
+            cart.map((item, idx) =>
+                '<div class="cart-item">' +
+                    '<div class="cart-item-info">' +
+                        "<b>" + esc(item.name) + "</b>" +
+                        "<small>" + esc(formatMoney(item.price, item.currency)) + (item.billing ? " · " + esc(item.billing) : "") + "</small>" +
+                    "</div>" +
+                    '<div class="qty-box">' +
+                        '<button class="qty-btn" type="button" data-cart-qty="' + idx + '" data-delta="-1" aria-label="Disminuir">−</button>' +
+                        '<span class="qty-val">' + esc(item.qty) + "</span>" +
+                        '<button class="qty-btn" type="button" data-cart-qty="' + idx + '" data-delta="1" aria-label="Aumentar">+</button>' +
+                        '<button class="cart-remove" type="button" data-cart-remove="' + idx + '" aria-label="Quitar">×</button>' +
+                    "</div>" +
+                "</div>"
+            ).join("") +
+        "</div>" +
+        '<div class="cart-summary">' +
+            "<span>Total estimado</span>" +
+            "<strong>" + esc(summary.summaryText) + "</strong>" +
+        "</div>" +
+        '<form id="cartOrderForm" class="drawer-form">' +
+            "<h3>Datos para tu pedido</h3>" +
+            '<div class="drawer-form-grid">' +
+                '<label class="full">Nombre completo *<input name="name" required placeholder="Tu nombre"></label>' +
+                '<label>WhatsApp / Teléfono *<input name="phone" placeholder="55 1234 5678"></label>' +
+                '<label>Correo electrónico<input name="email" type="email" placeholder="correo@negocio.com"></label>' +
+                '<label class="full">Negocio o empresa<input name="business" placeholder="Nombre de tu negocio (opcional)"></label>' +
+                '<label class="full">Modalidad deseada<select name="modality">' +
+                    '<option value="Software + Instalación y capacitación">Software + Instalación y capacitación</option>' +
+                    '<option value="Solo licencia digital">Solo licencia digital</option>' +
+                    '<option value="Software + Kit hardware (POS)">Software + Kit hardware (POS)</option>' +
+                    '<option value="Cotización personalizada">Cotización personalizada</option>' +
+                "</select></label>" +
+                '<label class="full">Notas adicionales<textarea name="notes" rows="2" placeholder="Sucursales, dudas o requerimientos"></textarea></label>' +
+            "</div>" +
+            '<p id="cartFormError" class="drawer-error" hidden></p>' +
+            '<button id="cartSubmitBtn" class="btn btn-primary" type="submit">Confirmar pedido web' + ICON.arrow + "</button>" +
+        "</form>";
+}
+
+function openCartDrawer() {
+    if (!cartDrawer) return;
+    renderCartDrawer();
+    cartDrawer.hidden = false;
+    document.body.style.overflow = "hidden";
+}
+
+function closeCartDrawer() {
+    if (!cartDrawer) return;
+    cartDrawer.hidden = true;
+    if (!modal || modal.hidden) document.body.style.overflow = "";
 }
 
 async function loadSupabaseContent() {
@@ -849,6 +1071,43 @@ document.addEventListener("click", event => {
         return;
     }
 
+    const addBtn = event.target.closest("[data-add-cart]");
+    if (addBtn) {
+        addToCart(addBtn.dataset.addCart, addBtn.dataset.openAfter === "1");
+        return;
+    }
+
+    if (event.target.closest("[data-open-cart]")) {
+        openCartDrawer();
+        return;
+    }
+
+    if (event.target.closest("[data-close-cart]")) {
+        closeCartDrawer();
+        return;
+    }
+
+    const qtyBtn = event.target.closest("[data-cart-qty]");
+    if (qtyBtn) {
+        const idx = Number(qtyBtn.dataset.cartQty);
+        const delta = Number(qtyBtn.dataset.delta);
+        if (cart[idx]) {
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            saveCart();
+            renderCartDrawer();
+        }
+        return;
+    }
+
+    const remBtn = event.target.closest("[data-cart-remove]");
+    if (remBtn) {
+        cart.splice(Number(remBtn.dataset.cartRemove), 1);
+        saveCart();
+        renderCartDrawer();
+        return;
+    }
+
     const details = event.target.closest("[data-product-id]");
     if (details) {
         openProduct(details.dataset.productId);
@@ -884,9 +1143,85 @@ document.addEventListener("click", event => {
     }
 });
 
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && modal && !modal.hidden) closeModal();
+document.addEventListener("submit", async event => {
+    const form = event.target.closest("#cartOrderForm");
+    if (!form) return;
+    event.preventDefault();
+
+    const errEl = $("cartFormError");
+    const btn = $("cartSubmitBtn");
+    const fd = new FormData(form);
+    const customer = {
+        name: String(fd.get("name") || "").trim(),
+        phone: String(fd.get("phone") || "").trim(),
+        email: String(fd.get("email") || "").trim(),
+        business: String(fd.get("business") || "").trim(),
+        modality: String(fd.get("modality") || "").trim(),
+        notes: String(fd.get("notes") || "").trim()
+    };
+
+    if (!customer.name || (!customer.phone && !customer.email)) {
+        if (errEl) {
+            errEl.textContent = "Ingresa tu nombre y un teléfono o correo para contactarte.";
+            errEl.hidden = false;
+        }
+        return;
+    }
+
+    if (errEl) errEl.hidden = true;
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Enviando pedido…";
+    }
+
+    const summary = calcCartSummary();
+
+    try {
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                customer,
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    qty: item.qty,
+                    price: item.price,
+                    currency: item.currency,
+                    billing: item.billing
+                })),
+                total: summary.primaryTotal,
+                currency: summary.primaryCurrency
+            })
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "No se pudo registrar el pedido.");
+
+        const orderTicket = Object.assign({}, payload.order, { summaryText: summary.summaryText });
+        cart = [];
+        saveCart();
+        renderCartDrawer(orderTicket);
+        showToast("Pedido registrado: " + orderTicket.orderId);
+    } catch (error) {
+        if (errEl) {
+            errEl.textContent = error.message || "Error al enviar el pedido.";
+            errEl.hidden = false;
+        }
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = "Confirmar pedido web" + ICON.arrow;
+        }
+    }
 });
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        if (cartDrawer && !cartDrawer.hidden) closeCartDrawer();
+        else if (modal && !modal.hidden) closeModal();
+    }
+});
+
+updateCartCount();
 
 const menuBtn = $("menuBtn");
 if (menuBtn) {

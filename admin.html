@@ -57,6 +57,10 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                     Software
                 </button>
+                <button class="nav" data-tab="orders" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    Pedidos web
+                </button>
                 <button class="nav" data-tab="credentials" type="button">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.4c0 4.4-3 7.8-7 9.6-4-1.8-7-5.2-7-9.6V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     Credenciales
@@ -247,11 +251,19 @@
                             <label>Etiqueta destacada<input id="pBadge" placeholder="Ej. Beta"></label>
                             <label>URL de descarga<input id="pDownload" placeholder="https://…"></label>
                             <label>Condiciones de licencia<input id="pLicense" placeholder="Ej. Licencia por sucursal"></label>
+                            <label>Precio (0 = Gratis, vacío = Cotizar)<input id="pPrice" type="number" min="0" step="any" placeholder="6500"></label>
+                            <label>Moneda<select id="pCurrency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>
+                            <label>Modalidad de cobro<input id="pBilling" placeholder="Pago único / Mensual / Anual / Gratis"></label>
+                            <label>Entrega / implementación<input id="pDelivery" placeholder="Instalación y capacitación en 24–48 h"></label>
+                            <label class="switch-field">Opción de kit hardware compatible
+                                <input id="pHardware" class="switch" type="checkbox">
+                            </label>
                             <label class="switch-field">Publicar en la web
                                 <input id="pPublished" class="switch" type="checkbox">
                             </label>
                             <label class="wide">Descripción<textarea id="pDescription" rows="3" placeholder="Qué hace tu programa"></textarea></label>
                             <label class="wide">Características (una por línea)<textarea id="pFeatures" rows="4" placeholder="Ventas e inventario en un panel&#10;Reportes diarios"></textarea></label>
+                            <label class="wide">Módulos incluidos (uno por línea)<textarea id="pModules" rows="3" placeholder="Caja rápida&#10;Corte de caja"></textarea></label>
                             <label class="wide">Requisitos del sistema<textarea id="pRequirements" rows="3" placeholder="Windows 10/11 · 4 GB de RAM"></textarea></label>
                         </div>
 
@@ -517,6 +529,19 @@
                 <div class="panel">
                     <h2>Cómo se publica</h2>
                     <p class="muted">Al guardar, el contenido se escribe en Supabase y la página pública lo muestra al recargar. No necesitas volver a subir el sitio a GitHub por cada cambio. Si el sitio está abierto en otra pestaña, se actualiza en segundos.</p>
+                </div>
+            </section>
+            <section class="tab" id="tab-orders">
+                <div class="page-head row">
+                    <div>
+                        <h1>Pedidos y cotizaciones web</h1>
+                        <p>Solicitudes enviadas desde el carrito de la página pública. Actualiza su estado conforme atiendes cada cliente.</p>
+                    </div>
+                    <button id="refreshOrders" class="btn ghost" type="button">Actualizar pedidos</button>
+                </div>
+
+                <div class="panel">
+                    <div id="ordersList" class="record-list"></div>
                 </div>
             </section>
         </main>
